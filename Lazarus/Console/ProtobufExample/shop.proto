@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package shop;
+
+enum Status {
+  STATUS_UNKNOWN = 0;
+  STATUS_NEW = 1;
+  STATUS_SHIPPED = 2;
+}
+
+message Item {
+  string product = 1;
+  int32 qty = 2;
+  double price = 3;
+}
+
+message Order {
+  int64 id = 1;
+  string customer = 2;
+  Status status = 3;
+  repeated Item items = 4;
+}
