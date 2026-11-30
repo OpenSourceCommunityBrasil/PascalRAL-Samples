@@ -1,113 +1,47 @@
 object Form1: TForm1
-  Left = 275
-  Height = 130
+  Left = 379
+  Height = 80
   Top = 250
-  Width = 380
-  Caption = 'RAL fpHTTP - Basic Server'
-  ClientHeight = 130
-  ClientWidth = 380
+  Width = 360
+  Caption = 'Database Server (mORMot2)'
+  ClientHeight = 80
+  ClientWidth = 360
   OnCreate = FormCreate
-  object ToggleBox1: TToggleBox
+  object Label1: TLabel
     Left = 16
-    Height = 33
-    Top = 16
-    Width = 120
-    Caption = 'Ligar'
-    TabOrder = 0
-    OnChange = ToggleBox1Change
+    Height = 15
+    Top = 24
+    Width = 260
+    Caption = 'DBWare on http://localhost:8000/db (SQLite)'
+  end
+  object ZConnection1: TZConnection
+    ControlsCodePage = cCP_UTF8
+    RawCharacterTransliterateOptions.Encoding = encUTF8
+    ClientCodepage = 'UTF-8'
+    Properties.Strings = (
+      'codepage=UTF-8'
+      'RawStringEncoding=DB_CP'
+    )
+    DisableSavepoints = False
+    HostName = 'localhost'
+    Port = 0
+    Protocol = 'sqlite'
+    Left = 112
+    Top = 8
   end
   object dbmodule: TRALDBModule
     Server = server
     Domain = '/db'
     DatabaseLink = 'Zeos'
     DatabaseType = dtSQLite
-    Hostname = 'localhost'
-    Port = 3052
-    Left = 32
-    Top = 72
-  end
-  object lblStatus: TLabel
-    Left = 16
-    Height = 15
-    Top = 64
-    Width = 40
-    Caption = 'parado'
-    ParentColor = False
-  end
-  object storage_bin: TRALStorageBINLink
-    FieldCharCase = fcLower
-    Left = 32
-    Top = 136
-  end
-  object swagger: TRALSwaggerModule
-    Server = server
-    Domain = '/swagger'
-    AllowCORSVerbs = False
-    PostmanTag = False
-    ShowCustomNames = False
-    SystemVersion = '1.0'
-    Title = 'Server Database'
-    Left = 96
-    Top = 72
-  end
-  object ZConnection1: TZConnection
-    ControlsCodePage = cCP_UTF8
-    DisableSavepoints = False
-    HostName = 'localhost'
+    OnValidateSQL = dbmoduleValidateSQL
     Port = 0
-    Protocol = 'sqlite'
-    Left = 192
-    Top = 216
+    Left = 208
+    Top = 8
   end
   object server: TRALSynopseServer
-    Active = False
-    Authentication = RALServerJWTAuth1
-    CookieLife = 30
-    IPConfig.IPv4Bind = '0.0.0.0'
-    IPConfig.IPv6Bind = '::'
-    IPConfig.IPv6Enabled = False
-    ResponsePages = <>
     Port = 8000
-    Routes = <>
-    ShowServerStatus = True
-    PoolCount = 32
-    QueueSize = 1000
-    SSL.Enabled = False
-    Left = 176
-    Top = 16
-  end
-  object RALCompressPlugin1: TRALCompressPlugin
-    Server = server
-    Left = 176
-    Top = 72
-  end
-  object RALCORSPlugin1: TRALCORSPlugin
-    Server = server
-    Options.AllowHeaders.Strings = (
-      'Content-Type'
-      'Origin'
-      'Accept'
-      'Authorization'
-      'Content-Encoding'
-      'Accept-Encoding'
-    )
-    Options.AllowOrigin = '*'
-    Options.MaxAge = 86400
-    Left = 176
-    Top = 128
-  end
-  object RALServerJWTAuth1: TRALServerJWTAuth
-    Algorithm = tjaHSHA256
-    AuthRoute.Description.Strings = (
-      'Get a JWT Token'
-    )
-    AuthRoute.InputParams = <>
-    AuthRoute.Route = '/gettoken'
-    ExpirationSecs = 1800
-    JSONKey = 'tokenjwt'
-    SignSecretKey = 'tokenjwt'
-    UseCookie = False
-    Left = 176
+    Left = 24
     Top = 8
   end
 end

@@ -1,26 +1,18 @@
 object Form1: TForm1
   Left = 379
-  Height = 269
+  Height = 80
   Top = 250
-  Width = 254
-  Caption = 'RALDatabaseServer'
-  LCLVersion = '4.3.0.0'
+  Width = 360
+  Caption = 'Database Server (fpHTTP)'
+  ClientHeight = 80
+  ClientWidth = 360
   OnCreate = FormCreate
-  object Bin: TRALStorageBINLink
-    FieldCharCase = fcLower
-    Left = 112
-    Top = 136
-  end
-  object swagger: TRALSwaggerModule
-    Server = Server
-    Domain = '/swagger'
-    AllowCORSVerbs = False
-    PostmanTag = False
-    ShowCustomNames = False
-    SystemVersion = '1.0'
-    Title = 'Server Database'
-    Left = 24
-    Top = 64
+  object Label1: TLabel
+    Left = 16
+    Height = 15
+    Top = 24
+    Width = 260
+    Caption = 'DBWare on http://localhost:8000/db (SQLite)'
   end
   object ZConnection1: TZConnection
     ControlsCodePage = cCP_UTF8
@@ -35,73 +27,21 @@ object Form1: TForm1
     Port = 0
     Protocol = 'sqlite'
     Left = 112
-    Top = 64
+    Top = 8
   end
-  object RALDBModule1: TRALDBModule
-    Server = Server
+  object dbmodule: TRALDBModule
+    Server = server
     Domain = '/db'
     DatabaseLink = 'Zeos'
     DatabaseType = dtSQLite
+    OnValidateSQL = dbmoduleValidateSQL
     Port = 0
-    Left = 112
+    Left = 208
     Top = 8
   end
-  object RALServerJWTAuth1: TRALServerJWTAuth
-    Algorithm = tjaHSHA256
-    AuthRoute.Description.Strings = (
-      'Get a JWT Token'
-    )
-    AuthRoute.InputParams = <>
-    AuthRoute.Route = '/gettoken'
-    ExpirationSecs = 1800
-    JSONKey = 'token'
-    Left = 112
-    Top = 208
-  end
-  object JSON: TRALStorageJSONLink
-    FieldCharCase = fcLower
-    FormatOptions.CustomDateTimeFormat = 'dd/mm/yyyy hh:nn:ss.zzz'
-    FormatOptions.DateTimeFormat = dtfISO8601
-    JSONType = jtDBWare
-    Left = 32
-    Top = 136
-  end
-  object Server: TRALfpHttpServer
-    Active = False
-    Authentication = RALServerJWTAuth1
-    CookieLife = 30
-    IPConfig.IPv4Bind = '0.0.0.0'
-    IPConfig.IPv6Bind = '::'
-    IPConfig.IPv6Enabled = False
-    ResponsePages = <>
+  object server: TRALfpHttpServer
     Port = 8000
-    Routes = <>
-    ShowServerStatus = True
-    QueueSize = 65535
-    SSL.Enabled = False
-    SSL.SSLOptions.CipherList = 'DEFAULT'
-    SSL.SSLOptions.HostName = 'localhost'
     Left = 24
     Top = 8
-  end
-  object RALCompressPlugin1: TRALCompressPlugin
-    Server = Server
-    Left = 24
-    Top = 64
-  end
-  object RALCORSPlugin1: TRALCORSPlugin
-    Server = Server
-    Options.AllowHeaders.Strings = (
-      'Content-Type'
-      'Origin'
-      'Accept'
-      'Authorization'
-      'Content-Encoding'
-      'Accept-Encoding'
-    )
-    Options.AllowOrigin = '*'
-    Options.MaxAge = 86400
-    Left = 24
-    Top = 120
   end
 end

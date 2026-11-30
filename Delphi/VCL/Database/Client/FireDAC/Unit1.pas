@@ -3,42 +3,31 @@ unit Unit1;
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages,
-  System.SysUtils, System.Variants, System.Classes, System.Diagnostics,
-  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Grids, Vcl.DBGrids,
-  Vcl.StdCtrls, Data.DB,
-
+  System.SysUtils, System.Classes, System.Diagnostics,
+  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.Grids, Vcl.DBGrids, Vcl.DBCtrls,
+  Data.DB,
   FireDAC.Stan.Intf, FireDAC.Stan.Option, FireDAC.Stan.Param, FireDAC.Stan.Error,
   FireDAC.DatS, FireDAC.Phys.Intf, FireDAC.DApt.Intf, FireDAC.Comp.DataSet,
   FireDAC.Comp.Client,
 
-  RALStorage, RALStorageBIN, RALDBConnection, RALDBFiredacMemTable, RALCustomObjects,
-  RALClient, RALIndyClient, RALAuthentication,
-
-  RALRequest, RALResponse, Vcl.ExtCtrls, Vcl.Buttons, Vcl.DBCtrls,
-  RALnetHTTPClient, RALSynopseClient, RALStorageJSON;
-
+  // the client and its engine (Indy), the connection to the module and the
+  // storage the answer travels in
+  RALClient, RALIndyClient, RALDBConnection, RALStorageBIN, RALDBFiredacMemTable;
 
 type
   TForm1 = class(TForm)
     DBGrid1: TDBGrid;
-    RALClient: TRALClient;
-    DataSource1: TDataSource;
-    RALDBFDMemTable1: TRALDBFDMemTable;
-    RALDBConnection1: TRALDBConnection;
+    DBNavigator1: TDBNavigator;
     Button1: TButton;
     Button2: TButton;
     Label1: TLabel;
-    RALClientJWTAuth1: TRALClientJWTAuth;
-    DBNavigator1: TDBNavigator;
-    RALStorageJSONLink1: TRALStorageJSONLink;
+    DataSource1: TDataSource;
+    RALClient1: TRALClient;
+    RALDBConnection1: TRALDBConnection;
     RALStorageBINLink1: TRALStorageBINLink;
+    MemTable: TRALDBFDMemTable;
     procedure Button1Click(Sender: TObject);
     procedure Button2Click(Sender: TObject);
-  private
-    { Private declarations }
-  public
-    { Public declarations }
   end;
 
 var
@@ -50,21 +39,24 @@ implementation
 
 procedure TForm1.Button1Click(Sender: TObject);
 var
-  Contador: TStopwatch;
+  vWatch: TStopwatch;
 begin
-  contador := TStopwatch.Create;
-  RALDBFDMemTable1.Close;
-  RALDBFDMemTable1.SQL.Clear;
-  RALDBFDMemTable1.SQL.Add('select * from clientes');
-  Contador.Start;
-  RALDBFDMemTable1.Open;
-  contador.Stop;
-  Label1.Caption := contador.ElapsedMilliseconds.ToString + ' ms';
+  // The wiring is in the form: RALClient1 knows the server (BaseURL), RALDBConnection1
+  // points to the module (ModuleRoute '/db') and MemTable has RALConnection, Storage
+  // (BIN) and UpdateTable.
+  // 1. the SQL runs on the server; the answer fills the memtable (and the grid)
+  MemTable.Close;
+  MemTable.SQL.Text := 'select * from clientes';
+  vWatch := TStopwatch.StartNew;
+  MemTable.Open;
+  Label1.Caption := vWatch.ElapsedMilliseconds.ToString + ' ms';
 end;
 
 procedure TForm1.Button2Click(Sender: TObject);
 begin
-  RALDBFDMemTable1.ApplyUpdates;
+  // 2. what was inserted, edited or deleted in the grid goes back to the server
+  //    (the server must allow those statements: OnValidateSQL)
+  MemTable.ApplyUpdates;
 end;
 
 end.

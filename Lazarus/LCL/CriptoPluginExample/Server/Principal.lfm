@@ -1,0 +1,28 @@
+object fPrincipal: TfPrincipal
+  Left = 0
+  Height = 80
+  Top = 0
+  Width = 420
+  Caption = 'Crypto plugin - server'
+  ClientHeight = 80
+  ClientWidth = 420
+  OnCreate = FormCreate
+  object lInfo: TLabel
+    Left = 16
+    Height = 15
+    Top = 24
+    Width = 330
+    Caption = 'POST http://localhost:8000/echo, body encrypted with AES-256'
+  end
+  object Server: TRALfpHttpServer
+    Port = 8000
+    Left = 360
+    Top = 8
+  end
+  object CriptoPlugin: TRALCriptoPlugin
+    Server = Server
+    Key = 'my secret key'
+    Left = 360
+    Top = 40
+  end
+end

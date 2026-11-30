@@ -10,8 +10,8 @@ uses
   athreads,
   {$ENDIF}
   Interfaces, // this includes the LCL widgetset
-  Forms, zcomponent, uprincipal, fphttpral, indyral, synopseral,
-  raldbpackage, raldbzeospackage, raldbsqldbpackage, pascalral;
+  Forms, zcomponent, uprincipal, fphttpral,
+  raldbpackage, raldbzeospackage, pascalral;
 
 {$R *.res}
 

@@ -1,47 +1,33 @@
-// by PascalRAL - StandAlone App: 10/09/2024 19:41:40
 unit Unit1;
 
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages,
-  System.SysUtils, System.Variants, System.Classes,
-  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
-  FireDAC.Comp.Client,
+  System.SysUtils, System.Classes, Vcl.Forms, Vcl.Controls, Vcl.StdCtrls,
+  FireDAC.Comp.Client, FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.DApt,
+  FireDAC.Phys.SQLite, FireDAC.Phys.SQLiteWrapper.Stat, FireDAC.VCLUI.Wait,
 
-  // Server and API Units
-  RALServer, RALSaguiServer, RALRequest, RALResponse, RALAuthentication, RALToken,
-  RALCustomObjects, RALStorageJSON, RALStorage, RALStorageBIN,
+  // the engine of the server: this folder uses Sagui
+  RALSaguiServer,
 
-  // DBWare units
-  RALDBModule, RALDBFireDAC,
-
-  // General use units
-  RALConsts, RALMimeTypes, RALTypes, RALCORS, RALContent;
+  // DBWare: the module, the FireDAC driver and the storage the datasets travel in
+  RALTypes, RALRequest, RALDBModule, RALDBFireDAC, RALStorageBIN;
 
 type
   TRALForm1 = class(TForm)
-    JWTAuth: TRALServerJWTAuth;
+    Label1: TLabel;
+    server: TRALSaguiServer;
     DBModule: TRALDBModule;
-    StorageBIN: TRALStorageBINLink;
-    StorageJSON: TRALStorageJSONLink;
-    Server: TRALSaguiServer;
-    RALCompressPlugin1: TRALCompressPlugin;
-    RALCORSPlugin1: TRALCORSPlugin;
     procedure FormCreate(Sender: TObject);
-    procedure serverRoutes_pingReply(ARequest: TRALRequest; AResponse: TRALResponse);
-    procedure RALServerJWTAuth1GetToken(ARequest: TRALRequest;
-      AResponse: TRALResponse; AParams: TRALJWTParams; var AResult: Boolean);
+    procedure DBModuleValidateSQL(ASender: TObject; ARequest: TRALRequest;
+      const ASQL: StringRAL; var AAllow: Boolean);
   private
-    { Private declarations }
-    procedure StartDB;
-  public
-    { Public declarations }
+    FDBFile: string;
+    procedure CreateDatabase;
   end;
 
 var
   RALForm1: TRALForm1;
-  DBFILE: string;
 
 implementation
 
@@ -49,47 +35,51 @@ implementation
 
 procedure TRALForm1.FormCreate(Sender: TObject);
 begin
-  DBFILE := ExtractFileDir(ParamStr(0)) + '\banco.db';
-  StartDB;
-  DBModule.Database := DBFILE;
+  // The basics of a server are in ConsoleApplication. Here the server only
+  // hosts the DBWare module.
+  // 1. the SQLite file sits next to the executable and is created on the first run
+  FDBFile := ExtractFilePath(ParamStr(0)) + 'banco.db';
+  CreateDatabase;
+  // 2. the module (in the Object Inspector: Domain '/db', DatabaseLink 'FireDAC',
+  //    DatabaseType dtSQLite, OnValidateSQL) only needs the file
+  DBModule.Database := StringRAL(FDBFile);
   server.Start;
 end;
 
-procedure TRALForm1.RALServerJWTAuth1GetToken(ARequest: TRALRequest;
-  AResponse: TRALResponse; AParams: TRALJWTParams; var AResult: Boolean);
-begin
-  AResult := true;
-end;
-
-procedure TRALForm1.serverRoutes_pingReply(ARequest: TRALRequest;
-  AResponse: TRALResponse);
-begin
-  AResponse.Answer(HTTP_OK, 'pong', rctTEXTPLAIN);
-end;
-
-procedure TRALForm1.StartDB;
+procedure TRALForm1.DBModuleValidateSQL(ASender: TObject; ARequest: TRALRequest;
+  const ASQL: StringRAL; var AAllow: Boolean);
 var
-  qryResult: TFDQuery;
-  conn: TFDConnection;
+  vSQL, vVerb: string;
 begin
-  conn := TFDConnection.Create(nil);
+  // 3. the SQL a client sends is refused (403) until the server says which runs:
+  //    only one statement (no ';') of select, insert, update or delete that
+  //    names the table clientes
+  vSQL := LowerCase(Trim(string(ASQL)));
+  vVerb := Copy(vSQL, 1, 6);
+  AAllow := (Pos('clientes', vSQL) > 0) and (Pos(';', vSQL) = 0) and
+    ((vVerb = 'select') or (vVerb = 'insert') or (vVerb = 'update') or
+     (vVerb = 'delete'));
+end;
+
+procedure TRALForm1.CreateDatabase;
+var
+  vNew: Boolean;
+  vConn: TFDConnection;
+begin
+  vNew := not FileExists(FDBFile);
+  vConn := TFDConnection.Create(nil);
   try
-    conn.DriverName := 'SQLite';
-    conn.Params.Database := DBFILE;
-    qryResult := TFDQuery.Create(nil);
-    try
-      qryResult.ResourceOptions.SilentMode := true;
-      qryResult.Connection := conn;
-      qryResult.sql.Text := 'PRAGMA table_info("clientes")';
-      qryResult.OpenOrExecute;
-      if qryResult.IsEmpty then
-        qryResult.ExecSQL('CREATE TABLE clientes (codigo varchar, nome varchar, teste varchar, teste2 varchar)');
-//
-    finally
-      qryResult.Free;
+    vConn.DriverName := 'SQLite';
+    vConn.Params.Database := FDBFile;
+    vConn.ExecSQL('create table if not exists clientes (codigo varchar(10), nome varchar(100))');
+    if vNew then
+    begin
+      vConn.ExecSQL('insert into clientes values (''1'', ''Ana'')');
+      vConn.ExecSQL('insert into clientes values (''2'', ''Bruno'')');
+      vConn.ExecSQL('insert into clientes values (''3'', ''Carla'')');
     end;
   finally
-    conn.Free;
+    vConn.Free;
   end;
 end;
 

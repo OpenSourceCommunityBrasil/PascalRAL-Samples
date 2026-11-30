@@ -5,35 +5,32 @@ unit uprincipal;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ZConnection,
-  RALfpHTTPServer, RALDBModule, RALDBZeos, RALStorageBIN, RALStorageJSON,
-  RALSwaggerModule, RALAuthentication, RALTypes, RALCORS, RALContent;
+  Classes, SysUtils, Forms, StdCtrls, ZConnection,
+
+  // the engine of the server: this folder uses fpHTTP
+  RALfpHTTPServer,
+
+  // DBWare: the module, the Zeos driver and the storage the datasets travel in
+  RALTypes, RALRequest, RALDBModule, RALDBZeos, RALStorageBIN;
 
 type
 
   { TForm1 }
 
   TForm1 = class(TForm)
-    RALDBModule1: TRALDBModule;
-    Server: TRALfpHttpServer;
-    RALCompressPlugin1: TRALCompressPlugin;
-    RALCORSPlugin1: TRALCORSPlugin;
-    RALServerJWTAuth1: TRALServerJWTAuth;
-    JSON: TRALStorageJSONLink;
-    swagger: TRALSwaggerModule;
-    Bin: TRALStorageBINLink;
+    Label1: TLabel;
     ZConnection1: TZConnection;
+    server: TRALfpHttpServer;
+    dbmodule: TRALDBModule;
     procedure FormCreate(Sender: TObject);
-    procedure CreateDefaultDB;
+    procedure dbmoduleValidateSQL(ASender: TObject; ARequest: TRALRequest;
+      const ASQL: StringRAL; var AAllow: Boolean);
   private
-
-  public
-
+    procedure CreateDatabase(const AFile: string);
   end;
 
 var
   Form1: TForm1;
-  DBFILE: string;
 
 implementation
 
@@ -42,23 +39,53 @@ implementation
 { TForm1 }
 
 procedure TForm1.FormCreate(Sender: TObject);
+var
+  vFile: string;
 begin
-  DBFILE := ExtractFileDir(ParamStr(0)) + '\banco.db';
-  RALDBModule1.Database := DBFILE;
-  ZConnection1.Database := DBFILE;
-  CreateDefaultDB;
+  // The basics of a server are in ConsoleApplication. Here the server only
+  // hosts the DBWare module.
+  // 1. the SQLite file sits next to the executable and is created on the first run
+  vFile := ExtractFilePath(ParamStr(0)) + 'banco.db';
+  CreateDatabase(vFile);
+  // 2. the module (in the Object Inspector: Domain '/db', DatabaseLink 'Zeos',
+  //    DatabaseType dtSQLite, OnValidateSQL) only needs the file
+  dbmodule.Database := vFile;
   server.Start;
 end;
 
-procedure TForm1.CreateDefaultDB;
+procedure TForm1.dbmoduleValidateSQL(ASender: TObject; ARequest: TRALRequest;
+  const ASQL: StringRAL; var AAllow: Boolean);
 var
-  rows: integer;
+  vSQL, vVerb: string;
 begin
+  // 3. the SQL a client sends is refused (403) until the server says which runs:
+  //    only one statement (no ';') of select, insert, update or delete that
+  //    names the table clientes
+  vSQL := LowerCase(Trim(string(ASQL)));
+  vVerb := Copy(vSQL, 1, 6);
+  AAllow := (Pos('clientes', vSQL) > 0) and (Pos(';', vSQL) = 0) and
+    ((vVerb = 'select') or (vVerb = 'insert') or (vVerb = 'update') or
+     (vVerb = 'delete'));
+end;
+
+procedure TForm1.CreateDatabase(const AFile: string);
+var
+  vNew: Boolean;
+begin
+  vNew := not FileExists(AFile);
+  ZConnection1.Database := AFile;
   ZConnection1.Connect;
-  ZConnection1.ExecuteDirect('PRAGMA table_info("clientes")', rows);
-  if rows = 0 then
-    ZConnection1.ExecuteDirect('CREATE TABLE clientes (codigo varchar(2000), nome varchar(2000))');
-  ZConnection1.Disconnect;
+  try
+    ZConnection1.ExecuteDirect('create table if not exists clientes (codigo varchar(10), nome varchar(100))');
+    if vNew then
+    begin
+      ZConnection1.ExecuteDirect('insert into clientes values (''1'', ''Ana'')');
+      ZConnection1.ExecuteDirect('insert into clientes values (''2'', ''Bruno'')');
+      ZConnection1.ExecuteDirect('insert into clientes values (''3'', ''Carla'')');
+    end;
+  finally
+    ZConnection1.Disconnect;
+  end;
 end;
 
 end.

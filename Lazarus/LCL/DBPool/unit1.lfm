@@ -1,57 +1,25 @@
 object Form1: TForm1
   Left = 307
-  Height = 240
+  Height = 120
   Top = 250
-  Width = 317
-  Caption = 'Form1'
-  ClientHeight = 240
-  ClientWidth = 317
+  Width = 340
+  Caption = 'DBPool'
+  ClientHeight = 120
+  ClientWidth = 340
   OnCreate = FormCreate
-  object Memo1: TMemo
+  object Label1: TLabel
     Left = 8
-    Height = 90
-    Top = 80
-    Width = 280
-    Lines.Strings = (
-      'Configure your DBModule either in design-time here in the control  itself or via code'
-    )
-    TabOrder = 0
+    Height = 60
+    Top = 8
+    Width = 320
+    AutoSize = False
+    Caption = 'DBModule with a connection pool (PostgreSQL by Zeos), served on port 8000. Configure the module in the Object Inspector or in FormCreate.'
+    WordWrap = True
   end
   object RALSynopseServer1: TRALSynopseServer
-    Active = False
-    CookieLife = 30
-    IPConfig.IPv4Bind = '0.0.0.0'
-    IPConfig.IPv6Bind = '::'
-    IPConfig.IPv6Enabled = False
-    ResponsePages = <>
     Port = 8000
-    Routes = <>
-    ShowServerStatus = True
-    PoolCount = 32
-    QueueSize = 1000
-    SSL.Enabled = False
-    Left = 76
-    Top = 26
-  end
-  object RALCompressPlugin1: TRALCompressPlugin
-    Server = RALSynopseServer1
-    Left = 76
-    Top = 82
-  end
-  object RALCORSPlugin1: TRALCORSPlugin
-    Server = RALSynopseServer1
-    Options.AllowHeaders.Strings = (
-      'Content-Type'
-      'Origin'
-      'Accept'
-      'Authorization'
-      'Content-Encoding'
-      'Accept-Encoding'
-    )
-    Options.AllowOrigin = '*'
-    Options.MaxAge = 86400
-    Left = 76
-    Top = 138
+    Left = 40
+    Top = 88
   end
   object RALDBModule1: TRALDBModule
     Server = RALSynopseServer1
@@ -61,7 +29,7 @@ object Form1: TForm1
     PoolOptions.Enabled = True
     PoolOptions.MaxSize = 20
     Port = 0
-    Left = 216
-    Top = 24
+    Left = 144
+    Top = 88
   end
 end

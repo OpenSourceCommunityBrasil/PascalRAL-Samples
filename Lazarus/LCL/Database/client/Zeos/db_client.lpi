@@ -96,16 +96,7 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="raldbsqldbpackage"/>
-      </Item>
-      <Item>
         <PackageName Value="raldbzeospackage"/>
-      </Item>
-      <Item>
-        <PackageName Value="SynopseRAL"/>
-      </Item>
-      <Item>
-        <PackageName Value="IndyRAL"/>
       </Item>
       <Item>
         <PackageName Value="pascalraldsgn"/>
@@ -130,9 +121,6 @@
       </Item>
       <Item>
         <PackageName Value="LCL"/>
-      </Item>
-      <Item>
-        <PackageName Value="ralpluginauthpackage"/>
       </Item>
       <Item>
         <PackageName Value="ralstoragepackage"/>

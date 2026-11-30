@@ -1,0 +1,137 @@
+object Form1: TForm1
+  Left = 0
+  Height = 295
+  Top = 0
+  Width = 506
+  Caption = 'HashExample'
+  ClientHeight = 295
+  ClientWidth = 506
+  Color = clBtnFace
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  object Label1: TLabel
+    Left = 0
+    Height = 15
+    Top = 0
+    Width = 506
+    Align = alTop
+    Caption = 'Text'
+  end
+  object Edit1: TEdit
+    Left = 0
+    Height = 23
+    Top = 15
+    Width = 506
+    Align = alTop
+    TabOrder = 0
+    TextHint = 'Text'
+  end
+  object Label2: TLabel
+    Left = 0
+    Height = 15
+    Top = 38
+    Width = 506
+    Align = alTop
+    Caption = 'Key'
+  end
+  object Edit2: TEdit
+    Left = 0
+    Height = 23
+    Top = 53
+    Width = 506
+    Align = alTop
+    TabOrder = 1
+    TextHint = 'Key'
+  end
+  object Label3: TLabel
+    Left = 0
+    Height = 15
+    Top = 76
+    Width = 506
+    Align = alTop
+    Caption = 'HMAC SHA-2 (click the algorithm)'
+  end
+  object FlowPanel1: TFlowPanel
+    Left = 0
+    Height = 64
+    Top = 91
+    Width = 506
+    Align = alTop
+    AutoSize = True
+    BevelOuter = bvNone
+    ControlList = <>
+    FlowLayout = tlTop
+    FlowStyle = fsLeftRightTopBottom
+    TabOrder = 2
+    object Button1: TButton
+      Left = 1
+      Height = 25
+      Top = 1
+      Width = 105
+      Caption = 'HMACSHA2_224'
+      Tag = 0
+      TabOrder = 0
+      OnClick = HashClick
+    end
+    object Button2: TButton
+      Left = 61
+      Height = 25
+      Top = 1
+      Width = 105
+      Caption = 'HMACSHA2_256'
+      Tag = 1
+      TabOrder = 1
+      OnClick = HashClick
+    end
+    object Button3: TButton
+      Left = 121
+      Height = 25
+      Top = 1
+      Width = 105
+      Caption = 'HMACSHA2_384'
+      Tag = 2
+      TabOrder = 2
+      OnClick = HashClick
+    end
+    object Button4: TButton
+      Left = 181
+      Height = 25
+      Top = 1
+      Width = 105
+      Caption = 'HMACSHA2_512'
+      Tag = 3
+      TabOrder = 3
+      OnClick = HashClick
+    end
+    object Button5: TButton
+      Left = 241
+      Height = 25
+      Top = 1
+      Width = 121
+      Caption = 'HMACSHA2_512_224'
+      Tag = 4
+      TabOrder = 4
+      OnClick = HashClick
+    end
+    object Button6: TButton
+      Left = 301
+      Height = 25
+      Top = 1
+      Width = 121
+      Caption = 'HMACSHA2_512_256'
+      Tag = 5
+      TabOrder = 5
+      OnClick = HashClick
+    end
+  end
+  object Memo1: TMemo
+    Left = 0
+    Height = 140
+    Top = 155
+    Width = 506
+    Align = alClient
+    ScrollBars = ssVertical
+    TabOrder = 3
+  end
+end

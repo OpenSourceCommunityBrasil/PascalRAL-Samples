@@ -1,111 +1,47 @@
 object Form1: TForm1
   Left = 379
-  Height = 174
+  Height = 80
   Top = 250
-  Width = 444
-  Caption = 'Form1'
+  Width = 360
+  Caption = 'Database Server (Indy)'
+  ClientHeight = 80
+  ClientWidth = 360
   OnCreate = FormCreate
-  object dbmodule: TRALDBModule
-    Server = server
-    Domain = '/db'
-    DatabaseLink = 'Zeos'
-    DatabaseType = dtSQLite
-    Hostname = 'localhost'
-    Port = 0
-    Left = 104
-    Top = 16
-  end
-  object storage_bin: TRALStorageBINLink
-    FieldCharCase = fcNone
-    Left = 32
-    Top = 72
-  end
-  object server: TRALIndyServer
-    Active = False
-    Authentication = RALServerJWTAuth1
-    CookieLife = 30
-    IPConfig.IPv4Bind = '0.0.0.0'
-    IPConfig.IPv6Bind = '::'
-    IPConfig.IPv6Enabled = False
-    ResponsePages = <>
-    Port = 8000
-    Routes = <>
-    ShowServerStatus = True
-    ListenQueue = -1
-    MaxConnections = -1
-    SSL.Enabled = False
-    SSL.SSLOptions.Mode = sslmUnassigned
-    SSL.SSLOptions.VerifyMode = []
-    SSL.SSLOptions.VerifyDepth = 0
-    Left = 32
-    Top = 16
-  end
-  object RALCompressPlugin1: TRALCompressPlugin
-    Server = server
-    Left = 32
-    Top = 72
-  end
-  object RALCriptoPlugin1: TRALCriptoPlugin
-    Server = server
-    Key = 'testep2p'
-    Left = 32
-    Top = 128
-  end
-  object RALCORSPlugin1: TRALCORSPlugin
-    Server = server
-    Options.AllowHeaders.Strings = (
-      'Content-Type'
-      'Origin'
-      'Accept'
-      'Authorization'
-      'Content-Encoding'
-      'Accept-Encoding'
-    )
-    Options.AllowOrigin = '*'
-    Options.MaxAge = 86400
-    Left = 32
-    Top = 184
+  object Label1: TLabel
+    Left = 16
+    Height = 15
+    Top = 24
+    Width = 260
+    Caption = 'DBWare on http://localhost:8000/db (SQLite)'
   end
   object ZConnection1: TZConnection
     ControlsCodePage = cCP_UTF8
+    RawCharacterTransliterateOptions.Encoding = encUTF8
     ClientCodepage = 'UTF-8'
-    Catalog = 'main'
     Properties.Strings = (
       'codepage=UTF-8'
       'RawStringEncoding=DB_CP'
     )
     DisableSavepoints = False
+    HostName = 'localhost'
     Port = 0
     Protocol = 'sqlite'
-    Left = 144
-    Top = 120
+    Left = 112
+    Top = 8
   end
-  object RALStorageJSONLink1: TRALStorageJSONLink
-    FieldCharCase = fcNone
-    FormatOptions.CustomDateTimeFormat = 'dd/mm/yyyy hh:nn:ss.zzz'
-    FormatOptions.DateTimeFormat = dtfISO8601
-    JSONType = jtDBWare
-    Left = 48
-    Top = 128
+  object dbmodule: TRALDBModule
+    Server = server
+    Domain = '/db'
+    DatabaseLink = 'Zeos'
+    DatabaseType = dtSQLite
+    OnValidateSQL = dbmoduleValidateSQL
+    Port = 0
+    Left = 208
+    Top = 8
   end
-  object RALServerBasicAuth1: TRALServerBasicAuth
-    AuthDialog = True
-    Password = 'admin'
-    UserName = 'admin'
-    Left = 264
-    Top = 80
-  end
-  object RALServerJWTAuth1: TRALServerJWTAuth
-    Algorithm = tjaHSHA256
-    AuthRoute.Description.Strings = (
-      'Get a JWT Token'
-    )
-    AuthRoute.InputParams = <>
-    AuthRoute.Route = '/gettoken'
-    ExpirationSecs = 1800
-    JSONKey = 'testejwt'
-    SignSecretKey = 'testejwt'
-    Left = 264
-    Top = 16
+  object server: TRALIndyServer
+    Port = 8000
+    Left = 24
+    Top = 8
   end
 end

@@ -5,37 +5,29 @@ unit uprincipal;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, DBGrids, StdCtrls,
-  DBCtrls, DB, RALStorageBIN, RALStorageJSON, RALDBConnection,
-  RALDBZeosMemTable, RALClient, RALAuthentication, RALfpHTTPClient,
-  RALIndyClient, RALSynopseClient;
+  Classes, SysUtils, Forms, Controls, StdCtrls, DBGrids, DBCtrls, DB,
+
+  // the client and its engine (fpHTTP), the connection to the module, the Zeos
+  // memtable and the storage the answer travels in
+  RALClient, RALfpHTTPClient, RALDBConnection, RALDBZeosMemTable, RALStorageBIN;
 
 type
 
   { TForm1 }
 
   TForm1 = class(TForm)
-    Button4: TButton;
-    Button5: TButton;
-    DBMemo1: TDBMemo;
-    DBMemo2: TDBMemo;
-    DBNavigator1: TDBNavigator;
-    dsmem: TDataSource;
+    Button1: TButton;
+    Button2: TButton;
     DBGrid1: TDBGrid;
-    conexao: TRALDBConnection;
-    cliente: TRALClient;
+    DBNavigator1: TDBNavigator;
     Label1: TLabel;
-    RALClientBasicAuth1: TRALClientBasicAuth;
-    RALClientJWTAuth1: TRALClientJWTAuth;
+    dsmem: TDataSource;
+    cliente: TRALClient;
+    conexao: TRALDBConnection;
     RALStorageBINLink1: TRALStorageBINLink;
-    RALStorageJSONLink1: TRALStorageJSONLink;
     zral_mem: TRALDBZMemTable;
-    procedure Button4Click(Sender: TObject);
-    procedure Button5Click(Sender: TObject);
-  private
-
-  public
-
+    procedure Button1Click(Sender: TObject);
+    procedure Button2Click(Sender: TObject);
   end;
 
 var
@@ -47,22 +39,26 @@ implementation
 
 { TForm1 }
 
-procedure TForm1.Button4Click(Sender: TObject);
+procedure TForm1.Button1Click(Sender: TObject);
+var
+  vTick: QWord;
 begin
-  zral_mem.ApplyUpdates;
+  // The wiring is in the form: cliente knows the server (BaseURL), conexao points
+  // to the module (ModuleRoute '/db') and zral_mem has RALConnection, Storage
+  // (BIN) and UpdateTable.
+  // 1. the SQL runs on the server; the answer fills the memtable (and the grid)
+  zral_mem.Close;
+  zral_mem.SQL.Text := 'select * from clientes';
+  vTick := GetTickCount64;
+  zral_mem.Open;
+  Label1.Caption := IntToStr(GetTickCount64 - vTick) + ' ms';
 end;
 
-procedure TForm1.Button5Click(Sender: TObject);
-var
-  tempo: int64;
+procedure TForm1.Button2Click(Sender: TObject);
 begin
-  zral_mem.Close;
-  zral_mem.SQL.Clear;
-  zral_mem.SQL.Add('select * from clientes');
-  tempo := GetTickCount64;
-  zral_mem.Open;
-  tempo := GetTickCount64 - tempo;
-  Label1.Caption := tempo.ToString;
+  // 2. what was inserted, edited or deleted in the grid goes back to the server
+  //    (the server must allow those statements: OnValidateSQL)
+  zral_mem.ApplyUpdates;
 end;
 
 end.

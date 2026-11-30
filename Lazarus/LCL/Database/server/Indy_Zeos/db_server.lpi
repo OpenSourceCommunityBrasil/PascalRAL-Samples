@@ -52,9 +52,6 @@
         <PackageName Value="LCL"/>
       </Item>
       <Item>
-        <PackageName Value="ralpluginauthpackage"/>
-      </Item>
-      <Item>
         <PackageName Value="ralstoragepackage"/>
       </Item>
     </RequiredPackages>

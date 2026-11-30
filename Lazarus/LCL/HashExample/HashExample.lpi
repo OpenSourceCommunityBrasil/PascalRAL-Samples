@@ -5,7 +5,7 @@
     <PathDelim Value="\"/>
     <General>
       <SessionStorage Value="InProjectDir"/>
-      <Title Value="Project1"/>
+      <Title Value="HashExample"/>
       <UseAppBundle Value="False"/>
       <ResourceType Value="res"/>
     </General>
@@ -21,9 +21,6 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="RALDBPackage"/>
-      </Item>
-      <Item>
         <PackageName Value="PascalRAL"/>
       </Item>
       <Item>
@@ -32,7 +29,7 @@
     </RequiredPackages>
     <Units>
       <Unit>
-        <Filename Value="Project1.lpr"/>
+        <Filename Value="HashExample.lpr"/>
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>

@@ -1,0 +1,230 @@
+object Form1: TForm1
+  Left = 0
+  Top = 0
+  Caption = 'CriptoExample'
+  ClientHeight = 469
+  ClientWidth = 343
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object Label1: TLabel
+    Align = Top
+    Position.Y = 0.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = 'Text (to encrypt, decrypt or encode)'
+  end
+  object Edit1: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    Align = Top
+    TabOrder = 0
+    TextPrompt = 'Text'
+    Margins.Left = 5.000000000000000000
+    Margins.Right = 5.000000000000000000
+    Position.X = 5.000000000000000000
+    Position.Y = 17.000000000000000000
+    Size.Width = 333.000000000000000000
+    Size.Height = 32.000000000000000000
+    Size.PlatformDefault = False
+  end
+  object Label2: TLabel
+    Align = Top
+    Position.Y = 49.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = 'Key'
+  end
+  object Edit2: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    Align = Top
+    TabOrder = 1
+    TextPrompt = 'Key'
+    Margins.Left = 5.000000000000000000
+    Margins.Right = 5.000000000000000000
+    Position.X = 5.000000000000000000
+    Position.Y = 66.000000000000000000
+    Size.Width = 333.000000000000000000
+    Size.Height = 32.000000000000000000
+    Size.PlatformDefault = False
+  end
+  object Label3: TLabel
+    Align = Top
+    Position.Y = 98.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = 'Encrypt (AES, the result is base64)'
+  end
+  object FlowPanel1: TFlowLayout
+    Align = Top
+    Padding.Top = 5.000000000000000000
+    Padding.Bottom = 5.000000000000000000
+    Position.Y = 115.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    Justify = Left
+    JustifyLastLine = Left
+    FlowDirection = LeftToRight
+    HorizontalGap = 5.000000000000000000
+    VerticalGap = 5.000000000000000000
+    object Button1: TButton
+      Position.X = 5.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+      Tag = 1
+      Text = 'AES128'
+      TextSettings.Trimming = None
+      OnClick = EncryptClick
+    end
+    object Button2: TButton
+      Position.X = 10.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 1
+      Tag = 2
+      Text = 'AES192'
+      TextSettings.Trimming = None
+      OnClick = EncryptClick
+    end
+    object Button3: TButton
+      Position.X = 15.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 2
+      Tag = 3
+      Text = 'AES256'
+      TextSettings.Trimming = None
+      OnClick = EncryptClick
+    end
+  end
+  object Label4: TLabel
+    Align = Top
+    Position.Y = 155.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = 'Decrypt'
+  end
+  object FlowPanel2: TFlowLayout
+    Align = Top
+    Padding.Top = 5.000000000000000000
+    Padding.Bottom = 5.000000000000000000
+    Position.Y = 172.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 3
+    Justify = Left
+    JustifyLastLine = Left
+    FlowDirection = LeftToRight
+    HorizontalGap = 5.000000000000000000
+    VerticalGap = 5.000000000000000000
+    object Button4: TButton
+      Position.X = 5.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+      Tag = 1
+      Text = 'AES128'
+      TextSettings.Trimming = None
+      OnClick = DecryptClick
+    end
+    object Button5: TButton
+      Position.X = 10.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 1
+      Tag = 2
+      Text = 'AES192'
+      TextSettings.Trimming = None
+      OnClick = DecryptClick
+    end
+    object Button6: TButton
+      Position.X = 15.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 2
+      Tag = 3
+      Text = 'AES256'
+      TextSettings.Trimming = None
+      OnClick = DecryptClick
+    end
+  end
+  object Label5: TLabel
+    Align = Top
+    Position.Y = 212.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = 'Base64'
+  end
+  object FlowPanel3: TFlowLayout
+    Align = Top
+    Padding.Top = 5.000000000000000000
+    Padding.Bottom = 5.000000000000000000
+    Position.Y = 229.000000000000000000
+    Size.Width = 343.000000000000000000
+    Size.Height = 40.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 4
+    Justify = Left
+    JustifyLastLine = Left
+    FlowDirection = LeftToRight
+    HorizontalGap = 5.000000000000000000
+    VerticalGap = 5.000000000000000000
+    object Button7: TButton
+      Position.X = 5.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+      Tag = 0
+      Text = 'Encode'
+      TextSettings.Trimming = None
+      OnClick = EncodeClick
+    end
+    object Button8: TButton
+      Position.X = 10.000000000000000000
+      Position.Y = 5.000000000000000000
+      Size.Width = 80.000000000000000000
+      Size.Height = 25.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 1
+      Tag = 0
+      Text = 'Decode'
+      TextSettings.Trimming = None
+      OnClick = DecodeClick
+    end
+  end
+  object Memo1: TMemo
+    Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
+    DataDetectorTypes = []
+    TextSettings.WordWrap = True
+    Align = Client
+    Size.Width = 343.000000000000000000
+    Size.Height = 200.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 5
+    Viewport.Width = 335.000000000000000000
+    Viewport.Height = 192.000000000000000000
+  end
+end

@@ -49,9 +49,6 @@
         <PackageName Value="LCL"/>
       </Item>
       <Item>
-        <PackageName Value="ralmoduleswaggerpackage"/>
-      </Item>
-      <Item>
         <PackageName Value="ralstoragepackage"/>
       </Item>
     </RequiredPackages>
