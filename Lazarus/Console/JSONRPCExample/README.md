@@ -1,6 +1,6 @@
 # JSONRPCExample
 
-*JSON-RPC 2.0* é um protocolo em que o cliente chama um procedimento do servidor pelo nome, com os parâmetros em JSON, e recebe um resultado ou um erro com código. É uma boa escolha quando a operação é uma *ação* (`soma`, `enviarEmail`) e não um recurso com URL e verbo. O `TRALJSONRPCModule` (pacote `RALModuleJSONRPCPackage`) atende numa só rota POST e o `TRALJSONRPCClient` chama. Várias chamadas num só POST (lote): [JSONRPCBatchExample](../JSONRPCBatchExample).
+*JSON-RPC 2.0* é um protocolo em que o cliente chama um procedimento do servidor pelo nome, com os parâmetros em JSON, e recebe um resultado ou um erro com código. É uma boa escolha quando a operação é uma *ação* (`soma`, `enviarEmail`) e não um recurso com URL e verbo. O `TRALJSONRPCModule` (pacote `RALModuleJSONRPCPackage`) atende numa só rota POST e o `TRALJSONRPCClient` chama. Várias chamadas num só POST (lote): [JSONRPCBatchExample](../JSONRPCBatchExample). Um objeto inteiro exposto por RTTI (só Delphi): [JSONRPCObjectExample](../../../Delphi/Console/JSONRPCObjectExample).
 
 ## Passo a passo
 

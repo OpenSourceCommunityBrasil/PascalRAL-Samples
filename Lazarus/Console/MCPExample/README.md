@@ -31,4 +31,4 @@ Press ENTER to stop
 
 ## Depois
 
-Guia: [MCP](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/mcp). Próximos: [MCPClientExample](../MCPClientExample) (chamar este servidor), [MCPStdioExample](../MCPStdioExample) (o assistente inicia o programa) e [MCPDBToolsExample](../MCPDBToolsExample) (ferramentas que consultam um banco).
+Guia: [MCP](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/mcp). Próximos: [MCPClientExample](../MCPClientExample) (chamar este servidor), [MCPStdioExample](../MCPStdioExample) (o assistente inicia o programa), [MCPDBToolsExample](../MCPDBToolsExample) (ferramentas que consultam um banco) e [MCPTasksExample](../MCPTasksExample) (uma ferramenta demorada que roda como tarefa).
