@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package demo.counter;
+
+// The three kinds of stream, one rpc each.
+service Counter {
+  // server streaming: one request, many replies
+  rpc Count (CountRequest) returns (stream Number);
+  // client streaming: many requests, one reply
+  rpc Sum (stream Number) returns (Total);
+  // bidirectional streaming: many requests, many replies
+  rpc Double (stream Number) returns (stream Number);
+}
+
+message CountRequest {
+  int32 upto = 1;
+}
+
+message Number {
+  int32 value = 1;
+}
+
+message Total {
+  int32 sum = 1;
+  int32 count = 2;
+}

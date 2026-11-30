@@ -1,4 +1,4 @@
-﻿program RALGrpcExample;
+program RALGrpcExample;
 
 {$APPTYPE CONSOLE}
 {$IFDEF FPC}
@@ -8,123 +8,64 @@
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Classes, SysUtils,
-  // Choose here the engine of the server and of the client
-  {$IFDEF FPC}RALfpHTTPServer, RALfpHTTPClient,{$ELSE}RALIndyServer, RALIndyClient,{$ENDIF}
-  RALTypes, RALServer, RALClient,
-  RALProtobuf, RALGrpc, RALGrpcModule, RALGrpcClient,
-  // written by ralprotoc from greeter.proto
-  Greeter;
+  {$IFDEF FPC}RALfpHTTPServer,{$ELSE}RALIndyServer,{$ENDIF}
+  RALTypes, RALServer, RALProtobuf, RALGrpc, RALGrpcModule,
+  Greeter in 'Greeter.pas';
 
-// gRPC-Web with PascalRAL: a TRALGrpcModule serving the Greeter service on
-// one engine, and the generated TGreeterClient calling it through a TRALClient.
-//
-// Greeter.pas is generated; to regenerate it after editing greeter.proto:
-//   ralprotoc greeter.proto
-// (ralprotoc is tools/ralprotoc/ralprotoc.dpr in the RAL checkout, run from
-// this folder). Compile the unit with RALModuleProtobufPackage and
-// RALModuleGrpcPackage.
+// A gRPC server: TRALGrpcModule (packages RALModuleGrpcPackage and
+// RALModuleProtobufPackage) serves the Greeter service of greeter.proto with one
+// unary call. Greeter.pas was written by tools/ralprotoc: ralprotoc greeter.proto.
+// The basics of a server are in ConsoleApplication. GrpcClientExample calls this one.
 
 type
-  // The service: a subclass of the generated base, one method per rpc.
+  // 1. the service: a subclass of the generated base, one method per rpc
   TGreeter = class(TGreeterServiceBase)
   protected
     function SayHello(ARequest: THelloRequest; ACall: TRALGrpcServerCall): THelloReply; override;
-    procedure SayHellos(ARequest: THelloRequest; ACall: TRALGrpcServerCall); override;
-  end;
-
-  TPrinter = class
-  public
-    // called on the client side for each reply of the stream
-    procedure Reply(ASender: TObject; AMessage: TRALProtoMessage; var ACancel: Boolean);
   end;
 
 function TGreeter.SayHello(ARequest: THelloRequest; ACall: TRALGrpcServerCall): THelloReply;
 begin
+  // the reply is a new message; the module sends it and the caller of the rpc frees it
   Result := THelloReply.Create;
   Result.Message := 'Hello ' + ARequest.Name;
-  Result.Index := 1;
 end;
 
-procedure TGreeter.SayHellos(ARequest: THelloRequest; ACall: TRALGrpcServerCall);
+function PortOption: Integer;
 var
-  vInt: Integer;
-  vReply: THelloReply;
+  I: Integer;
 begin
-  for vInt := 1 to ARequest.Times do
-  begin
-    vReply := THelloReply.Create;
-    try
-      vReply.Message := 'Hello ' + ARequest.Name;
-      vReply.Index := vInt;
-      // Send returns False when the client went away
-      if not ACall.Send(vReply) then
-        Exit;
-    finally
-      vReply.Free;
-    end;
-  end;
-end;
-
-procedure TPrinter.Reply(ASender: TObject; AMessage: TRALProtoMessage; var ACancel: Boolean);
-begin
-  WriteLn('  stream reply #', THelloReply(AMessage).Index, ': ', string(THelloReply(AMessage).Message));
+  Result := 8000;
+  for I := 1 to ParamCount do
+    if Copy(ParamStr(I), 1, 7) = '--port=' then
+      Result := StrToIntDef(Copy(ParamStr(I), 8, 10), Result);
 end;
 
 var
-  FServer: TRALServer;
-  FModule: TRALGrpcModule;
-  FHttp: TRALClient;
-  FClient: TGreeterClient;
-  FPrinter: TPrinter;
-  FRequest: THelloRequest;
-  FReply: THelloReply;
+  Server: TRALServer;
+  Module: TRALGrpcModule;
 begin
   {$IFDEF FPC}
-  FServer := TRALfpHttpServer.Create(nil);
+  Server := TRALfpHttpServer.Create(nil);
   {$ELSE}
-  FServer := TRALIndyServer.Create(nil);
+  Server := TRALIndyServer.Create(nil);
   {$ENDIF}
-  FModule := TRALGrpcModule.Create(nil);
-  FHttp := TRALClient.Create(nil);
-  FClient := TGreeterClient.Create(nil);
-  FPrinter := TPrinter.Create;
-  FRequest := THelloRequest.Create;
+  Module := TRALGrpcModule.Create(nil);
   try
-    FModule.AddService(TGreeter.Create);
-    FModule.Server := FServer;
-    FServer.Port := 8000;
-    FServer.Start;
-    WriteLn('RALServer running on Port ', FServer.Port, ', gRPC service demo.greet.Greeter');
+    // 2. the module serves the service; it speaks gRPC-Web on any engine
+    Module.AddService(TGreeter.Create);
+    // 3. a message larger than this (4 MB by default) is refused
+    Module.MaxMessageSize := 1024 * 1024;
+    Module.Server := Server;
 
-    {$IFDEF FPC}
-    FHttp.EngineType := 'fpHTTP';
-    {$ELSE}
-    FHttp.EngineType := 'Indy';
-    {$ENDIF}
-    FHttp.BaseURL.Text := 'http://127.0.0.1:8000';
-    FClient.Client := FHttp;
-    FClient.Protocol := gpWeb;
-
-    FRequest.Name := 'Ana';
-    FRequest.Times := 3;
-
-    WriteLn('SayHello (unary):');
-    FReply := FClient.SayHello(FRequest);
-    try
-      WriteLn('  ', string(FReply.Message));
-    finally
-      FReply.Free;
-    end;
-
-    WriteLn('SayHellos (server streaming, 3 replies):');
-    FClient.SayHellos(FRequest, FPrinter.Reply);
+    Server.Port := PortOption;
+    Server.Start;
+    WriteLn('gRPC server on port ', Server.Port, ': demo.greet.Greeter/SayHello');
+    WriteLn('Press ENTER to stop');
+    ReadLn;
+    Server.Stop;
   finally
-    FServer.Stop;
-    FRequest.Free;
-    FPrinter.Free;
-    FClient.Free;
-    FHttp.Free;
-    FModule.Free;
-    FServer.Free;
+    Module.Free;
+    Server.Free;
   end;
 end.

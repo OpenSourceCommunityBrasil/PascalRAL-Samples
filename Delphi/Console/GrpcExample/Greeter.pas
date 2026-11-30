@@ -53,7 +53,6 @@ type
   THelloRequest = class(TRALProtoMessage)
   private
     FName: StringRAL;
-    FTimes: Integer;
   protected
     function DecodeField(AReader: TRALProtoReader; AField: IntegerRAL;
       AWire: TRALProtoWireType): Boolean; override;
@@ -70,15 +69,12 @@ type
     class function ProtoName: StringRAL; override;
     /// Field 1, name.
     property Name: StringRAL read FName write FName;
-    /// Field 2, times.
-    property Times: Integer read FTimes write FTimes;
   end;
 
   /// The .proto message demo.greet.HelloReply.
   THelloReply = class(TRALProtoMessage)
   private
     FMessage: StringRAL;
-    FIndex: Integer;
   protected
     function DecodeField(AReader: TRALProtoReader; AField: IntegerRAL;
       AWire: TRALProtoWireType): Boolean; override;
@@ -95,19 +91,15 @@ type
     class function ProtoName: StringRAL; override;
     /// Field 1, message.
     property Message: StringRAL read FMessage write FMessage;
-    /// Field 2, index.
-    property Index: Integer read FIndex write FIndex;
   end;
 
 type
-  /// A unary call and a server-streaming call.
+  /// A unary call: one request, one reply.
   /// A client of the gRPC service demo.greet.Greeter.
   TGreeterClient = class(TRALGrpcClient)
   public
     /// Calls SayHello; the caller frees the reply.
     function SayHello(ARequest: THelloRequest): THelloReply;
-    /// Calls SayHellos; each reply goes to AOnMessage, which may cancel.
-    procedure SayHellos(ARequest: THelloRequest; AOnMessage: TRALGrpcMessageEvent);
   end;
 
   { The server side of demo.greet.Greeter: override the methods and link the
@@ -116,8 +108,6 @@ type
   protected
     /// Answers SayHello: return a new reply (the service frees it), or raise.
     function SayHello(ARequest: THelloRequest; ACall: TRALGrpcServerCall): THelloReply; virtual; abstract;
-    /// Answers SayHellos: send each reply with ACall.Send.
-    procedure SayHellos(ARequest: THelloRequest; ACall: TRALGrpcServerCall); virtual; abstract;
   public
     /// Runs the method of ACall.
     procedure Execute(ACall: TRALGrpcServerCall); override;
@@ -171,12 +161,7 @@ begin
   case AField of
     1:
       if AWire = rpwLengthDelimited then
-        FName := AReader.ReadString
-      else
-        Result := False;
-    2:
-      if AWire = rpwVarint then
-        FTimes := AReader.ReadInt32
+        FName := AReader.ReadVerifiedString
       else
         Result := False;
   else
@@ -191,11 +176,6 @@ begin
     AWriter.WriteTag(1, rpwLengthDelimited);
     AWriter.WriteString(FName);
   end;
-  if FTimes <> 0 then
-  begin
-    AWriter.WriteTag(2, rpwVarint);
-    AWriter.WriteInt32(FTimes);
-  end;
 end;
 
 function THelloRequest.ReadJSONField(const AName: StringRAL; AValue: TRALJSON;
@@ -208,12 +188,6 @@ begin
       Exit;
     FName := RALProtoReadString(AValue);
   end
-  else if AName = 'times' then
-  begin
-    if AValue.Kind = rjkNull then
-      Exit;
-    FTimes := RALProtoReadInt32(AValue);
-  end
   else
     Result := False;
 end;
@@ -221,7 +195,6 @@ end;
 procedure THelloRequest.ResetFields;
 begin
   FName := '';
-  FTimes := 0;
 end;
 
 procedure THelloRequest.WriteJSONFields(AObject: TRALJSONObject;
@@ -229,8 +202,6 @@ procedure THelloRequest.WriteJSONFields(AObject: TRALJSONObject;
 begin
   if (FName <> '') or (rpjEmitDefaults in AOptions) then
     AObject.Add(RALProtoKey(AOptions, 'name', 'name'), RALProtoJSONString(FName));
-  if (FTimes <> 0) or (rpjEmitDefaults in AOptions) then
-    AObject.Add(RALProtoKey(AOptions, 'times', 'times'), RALProtoJSONInt32(FTimes));
 end;
 
 { THelloReplyList }
@@ -275,12 +246,7 @@ begin
   case AField of
     1:
       if AWire = rpwLengthDelimited then
-        FMessage := AReader.ReadString
-      else
-        Result := False;
-    2:
-      if AWire = rpwVarint then
-        FIndex := AReader.ReadInt32
+        FMessage := AReader.ReadVerifiedString
       else
         Result := False;
   else
@@ -295,11 +261,6 @@ begin
     AWriter.WriteTag(1, rpwLengthDelimited);
     AWriter.WriteString(FMessage);
   end;
-  if FIndex <> 0 then
-  begin
-    AWriter.WriteTag(2, rpwVarint);
-    AWriter.WriteInt32(FIndex);
-  end;
 end;
 
 function THelloReply.ReadJSONField(const AName: StringRAL; AValue: TRALJSON;
@@ -312,12 +273,6 @@ begin
       Exit;
     FMessage := RALProtoReadString(AValue);
   end
-  else if AName = 'index' then
-  begin
-    if AValue.Kind = rjkNull then
-      Exit;
-    FIndex := RALProtoReadInt32(AValue);
-  end
   else
     Result := False;
 end;
@@ -325,7 +280,6 @@ end;
 procedure THelloReply.ResetFields;
 begin
   FMessage := '';
-  FIndex := 0;
 end;
 
 procedure THelloReply.WriteJSONFields(AObject: TRALJSONObject;
@@ -333,8 +287,6 @@ procedure THelloReply.WriteJSONFields(AObject: TRALJSONObject;
 begin
   if (FMessage <> '') or (rpjEmitDefaults in AOptions) then
     AObject.Add(RALProtoKey(AOptions, 'message', 'message'), RALProtoJSONString(FMessage));
-  if (FIndex <> 0) or (rpjEmitDefaults in AOptions) then
-    AObject.Add(RALProtoKey(AOptions, 'index', 'index'), RALProtoJSONInt32(FIndex));
 end;
 
 { TGreeterClient }
@@ -342,11 +294,6 @@ end;
 function TGreeterClient.SayHello(ARequest: THelloRequest): THelloReply;
 begin
   Result := THelloReply(CallUnary('/demo.greet.Greeter/SayHello', ARequest, THelloReply));
-end;
-
-procedure TGreeterClient.SayHellos(ARequest: THelloRequest; AOnMessage: TRALGrpcMessageEvent);
-begin
-  CallServerStream('/demo.greet.Greeter/SayHellos', ARequest, THelloReply, AOnMessage);
 end;
 
 { TGreeterServiceBase }
@@ -365,11 +312,6 @@ begin
       vReply := SayHello(THelloRequest(vRequest), ACall);
       ACall.SendReply(vReply);
     end
-    else if ACall.Method = 'SayHellos' then
-    begin
-      vRequest := ACall.ReadRequest(THelloRequest);
-      SayHellos(THelloRequest(vRequest), ACall);
-    end
     else
       ACall.Fail(RAL_GRPC_UNIMPLEMENTED, 'unknown method ' + ACall.Method);
   finally
@@ -382,8 +324,6 @@ function TGreeterServiceBase.MethodKind(const AMethod: StringRAL): TRALGrpcMetho
 begin
   if AMethod = 'SayHello' then
     Result := gmkUnary
-  else if AMethod = 'SayHellos' then
-    Result := gmkServerStream
   else
     Result := gmkUnknown;
 end;
