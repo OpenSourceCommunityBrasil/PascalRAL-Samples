@@ -26,7 +26,7 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="fphttpral"/>
+        <PackageName Value="inprocral"/>
       </Item>
       <Item>
         <PackageName Value="PascalRAL"/>
@@ -34,17 +34,10 @@
       <Item>
         <PackageName Value="RALPluginAuthPackage"/>
       </Item>
-      <Item>
-        <PackageName Value="RALCryptoPasswordPackage"/>
-      </Item>
     </RequiredPackages>
     <Units>
       <Unit>
         <Filename Value="ralidentityexample.lpr"/>
-        <IsPartOfProject Value="True"/>
-      </Unit>
-      <Unit>
-        <Filename Value="Identidade.Exemplo.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>
