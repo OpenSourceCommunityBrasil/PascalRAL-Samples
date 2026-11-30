@@ -1,50 +1,47 @@
-﻿program RALWebExample;
+program RALWebExample;
+
+{ A small web site: TRALWebModule serves the files of the web folder and two
+  routes decide which page answers (login.html asks, main.html welcomes).
+  The basics of a server are in ConsoleApplication. }
+
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ELSE}
+  {$APPTYPE CONSOLE}
+{$ENDIF}
 
 uses
-  System.Classes, System.SysUtils, System.IOUtils,
-
-  // Choose here the engine of the server
-  RALSynopseServer,
-  //RALIndyServer,
-  //RALSaguiServer,
-
+  {$IFDEF UNIX}cthreads,{$ENDIF}
+  Classes, SysUtils,
+  {$IFDEF FPC}RALfpHTTPServer,{$ELSE}RALIndyServer,{$ENDIF}
   RALServer, RALWebModule,
-
-  // routing unit
   Web.Routes in 'src/web.routes.pas';
 
 var
-  FServer: TRALServer;
-  FWebModule: TRALWebModule;
+  vServer: TRALServer;
+  vWeb: TRALWebModule;
 begin
-  // Change the engine of the server here:
-  FServer := TRALSynopseServer.Create(nil);
-  //FServer := TRALIndyServer.Create(nil);
-  //FServer := TRALSaguiServer.Create(nil);
-
-  FWebModule := TRALWebModule.Create(nil);
+  vServer := {$IFDEF FPC}TRALfpHttpServer{$ELSE}TRALIndyServer{$ENDIF}.Create(nil);
+  vWeb := TRALWebModule.Create(nil);
   try
-    FWebModule.Server := FServer;
-    {
-    Defining the root path where the webfiles should be stored. We use TPath.Combine
-    here for easy compatibility between Windows and Linux servers, since Windows
-    uses '/' for folders and Linux uses '\'. It's easy to mix those so TPath solves
-    that
-    }
-    FWebModule.DocumentRoot := TPath.Combine(ExtractFileDir(ParamStr(0)), 'web');
+    // 1. the web module, linked to the server
+    vWeb.Server := vServer;
 
-    // adding routes to the server from unit Web.Routes:
-    RegisterWebRoutes(FWebModule);
+    // 2. where the site's files are: a relative folder is taken from the
+    //    folder of the executable
+    vWeb.DocumentRoot := 'web';
 
-    FServer.Port := 8000; // 8000 is the default port if none is assigned.
-    FServer.Start;
+    // 3. the routes of the site (unit Web.Routes)
+    RegisterWebRoutes(vWeb);
 
-    WriteLn('RALServer running on Port ' + FServer.Port.ToString);
-    WriteLn('Press any key to finish');
+    vServer.Start;
+    WriteLn('site running on port ', vServer.Port);
+    WriteLn('open http://localhost:', vServer.Port, '/ in a browser');
+    WriteLn('press ENTER to end application...');
     ReadLn;
+    vServer.Stop;
   finally
-    FServer.Stop;
-    FreeAndNil(FWebModule);
-    FreeAndNil(FServer);
+    vWeb.Free;
+    vServer.Free;
   end;
 end.

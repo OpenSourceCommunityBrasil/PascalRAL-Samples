@@ -86,7 +86,7 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="SynopseRAL"/>
+        <PackageName Value="fphttpral"/>
       </Item>
       <Item>
         <PackageName Value="PascalRAL"/>

@@ -1,71 +1,73 @@
 program Console;
 
-{$APPTYPE CONSOLE}
-{$R *.res}
+{ The basics of a server: an engine, a route, a handler, Start. Every other
+  example takes this as given and shows only its own feature. }
+
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ELSE}
+  {$APPTYPE CONSOLE}
+{$ENDIF}
 
 uses
-  System.SysUtils, System.JSON,
-  Classes,
-  RALServer, RALSynopseServer, RALRequest, RALResponse, RALConsts, RALMIMETypes;
+  {$IFDEF UNIX}cthreads,{$ENDIF}
+  Classes, SysUtils,
+  // 1. the engine is the unit you pick: it is what listens on the port
+  //    (Indy on Delphi, fpHTTP on Lazarus; any other engine works the same)
+  {$IFDEF FPC}RALfpHTTPServer,{$ELSE}RALIndyServer,{$ENDIF}
+  RALServer, RALRequest, RALResponse, RALConsts, RALMIMETypes;
 
 type
-  { TRALApplication }
-
+  { the application: it owns the server and holds the handlers }
   TRALApplication = class(TComponent)
   private
     FServer: TRALServer;
   protected
-    procedure teste(ARequest: TRALRequest; AResponse: TRALResponse);
-    procedure ping(ARequest: TRALRequest; AResponse: TRALResponse);
-    procedure Run;
+    procedure Teste(ARequest: TRALRequest; AResponse: TRALResponse);
+    procedure Ping(ARequest: TRALRequest; AResponse: TRALResponse);
   public
-    constructor Create(Owner: TComponent); override;
+    constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
+    procedure Run;
   end;
 
-  { TRALApplication }
-
-constructor TRALApplication.Create(Owner: TComponent);
+constructor TRALApplication.Create(AOwner: TComponent);
 begin
-  inherited;
-  FServer := TRALSynopseServer.Create(nil);
+  inherited Create(AOwner);
+  // 2. create the server of that engine
+  FServer := {$IFDEF FPC}TRALfpHttpServer{$ELSE}TRALIndyServer{$ENDIF}.Create(nil);
 end;
 
 destructor TRALApplication.Destroy;
 begin
   FServer.Free;
-  inherited;
+  inherited Destroy;
 end;
 
-procedure TRALApplication.ping(ARequest: TRALRequest; AResponse: TRALResponse);
-var
-  Json: TJSONObject;
+// 4. a handler gets the request and fills the response
+procedure TRALApplication.Teste(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
-  JSON := TJSONObject.Create;
-  try
-    JSON.AddPair('HeaderParams', ARequest.Params.AsString);
-    JSON.AddPair('RequestBody', ARequest.Body.AsString);
-    JSON.AddPair('ParamsAsJSON', ARequest.Params.AsJSON);
-    AResponse.Answer(HTTP_OK, JSON.ToJSON, rctAPPLICATIONJSON);
-  finally
-    JSON.Free;
-  end;
+  AResponse.Answer(HTTP_OK, 'RALTeste', rctTEXTPLAIN);
+end;
+
+procedure TRALApplication.Ping(ARequest: TRALRequest; AResponse: TRALResponse);
+begin
+  // everything the client sent (headers, query, body) is in Params
+  AResponse.Answer(HTTP_OK, ARequest.Params.AsString, rctTEXTPLAIN);
 end;
 
 procedure TRALApplication.Run;
 begin
-  inherited;
-  FServer.CreateRoute('teste', teste);
-  FServer.CreateRoute('ping', ping);
-  FServer.Start;
-  Writeln('server running on port', fserver.Port);
-  writeln('press any key to end application...');
-  Readln;
-end;
+  // 3. a route links a path to a handler
+  FServer.CreateRoute('teste', Teste);
+  FServer.CreateRoute('ping', Ping);
 
-procedure TRALApplication.teste(ARequest: TRALRequest; AResponse: TRALResponse);
-begin
-  AResponse.Answer(200, 'RALTeste');
+  // 5. start listening (port 8000 unless Port is changed)
+  FServer.Start;
+  WriteLn('server running on port ', FServer.Port);
+  WriteLn('press ENTER to end application...');
+  ReadLn;
+  FServer.Stop;
 end;
 
 var
@@ -73,6 +75,9 @@ var
 
 begin
   Application := TRALApplication.Create(nil);
-  Application.Run;
-  Application.Free;
+  try
+    Application.Run;
+  finally
+    Application.Free;
+  end;
 end.

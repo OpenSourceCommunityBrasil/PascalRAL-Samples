@@ -1,8 +1,9 @@
 program RALInProcTestExample;
 
 { An integration test without a port: the application's server runs in memory
-  and a TRALClient reaches it through inproc://loja. Every plugin and module
-  runs as over the network. The same works inside DUnitX, DUnit or fpcunit. }
+  and a TRALClient reaches it through inproc://shop. Routes, plugins and modules
+  run as over the network. The same works inside DUnitX, DUnit or fpcunit.
+  The basics of a server are in ConsoleApplication. }
 
 {$IFDEF FPC}
   {$MODE DELPHI}{$H+}
@@ -11,50 +12,33 @@ program RALInProcTestExample;
 {$ENDIF}
 
 uses
+  {$IFDEF UNIX}cthreads,{$ENDIF}
   Classes, SysUtils,
   RALTypes, RALConsts, RALMIMETypes, RALServer, RALRequest, RALResponse, RALClient,
-  RALInProc, RALAuthentication;
+  RALInProc;
 
 type
   { the application under test }
-  TLoja = class
-    procedure Produtos(ARequest: TRALRequest; AResponse: TRALResponse);
-    procedure Validar(ARequest: TRALRequest; AResponse: TRALResponse; var AResult: boolean);
-    procedure Montar(AServer: TRALServer);
+  TShop = class
+    procedure Products(ARequest: TRALRequest; AResponse: TRALResponse);
   end;
 
-procedure TLoja.Produtos(ARequest: TRALRequest; AResponse: TRALResponse);
+procedure TShop.Products(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
-  AResponse.Answer(HTTP_OK, '[{"id":1,"nome":"Cafe"}]', rctAPPLICATIONJSON);
-end;
-
-procedure TLoja.Validar(ARequest: TRALRequest; AResponse: TRALResponse; var AResult: boolean);
-begin
-  AResult := (ARequest.Authorization.AsAuthBasic <> nil) and
-    (ARequest.Authorization.AsAuthBasic.Password = 'segredo');
-end;
-
-procedure TLoja.Montar(AServer: TRALServer);
-var
-  vAuth: TRALServerBasicAuth;
-begin
-  AServer.CreateRoute('produtos', Produtos);
-  vAuth := TRALServerBasicAuth.Create(AServer);
-  vAuth.OnValidate := Validar;
-  vAuth.Server := AServer;
+  AResponse.Answer(HTTP_OK, '[{"id":1,"name":"Coffee"}]', rctAPPLICATIONJSON);
 end;
 
 var
-  gFalhas: Integer;
+  gFailures: Integer;
 
-procedure Confere(ACondicao: boolean; const ANome: string);
+procedure Check(ACondition: Boolean; const AName: string);
 begin
-  if ACondicao then
-    WriteLn('ok    ', ANome)
+  if ACondition then
+    WriteLn('ok    ', AName)
   else
   begin
-    WriteLn('FALHA ', ANome);
-    Inc(gFalhas);
+    WriteLn('FAIL  ', AName);
+    Inc(gFailures);
   end;
 end;
 
@@ -62,41 +46,49 @@ var
   vServer: TRALInProcServer;
   vClient: TRALClient;
   vResp: TRALResponse;
-  vLoja: TLoja;
+  vShop: TShop;
 begin
   vServer := TRALInProcServer.Create(nil);
   vClient := TRALClient.Create(nil);
-  vLoja := TLoja.Create;
+  vShop := TShop.Create;
   try
-    vServer.ServerName := 'loja';
-    vLoja.Montar(vServer);
+    // 1. the server: a name instead of a port, then the routes as usual
+    vServer.ServerName := 'shop';
+    vServer.CreateRoute('products', vShop.Products).Allow([amGET]);
     vServer.Active := True;
-    vClient.EngineType := 'InProc';
-    vClient.BaseURL.Text := 'inproc://loja';
 
+    // 2. the client: the InProc engine and an inproc:// address
+    vClient.EngineType := 'InProc';
+    vClient.BaseURL.Text := 'inproc://shop';
+
+    // 3. call and check, as in any test
     vResp := nil;
-    vClient.Get('produtos', vResp);
+    vClient.Get('products', vResp);
     try
-      Confere(vResp.StatusCode = 401, 'sem senha: 401');
+      Check(vResp.StatusCode = HTTP_OK, 'GET products: 200');
+      Check(Pos('Coffee', string(vResp.ResponseText)) > 0, 'the list came');
     finally
       FreeAndNil(vResp);
     end;
 
-    vClient.Authentication := TRALClientBasicAuth.Create(vClient);
-    TRALClientBasicAuth(vClient.Authentication).UserName := 'ana';
-    TRALClientBasicAuth(vClient.Authentication).Password := 'segredo';
-    vClient.Get('produtos', vResp);
+    vClient.Get('nothing', vResp);
     try
-      Confere(vResp.StatusCode = 200, 'com senha: 200');
-      Confere(Pos('Cafe', string(vResp.ResponseText)) > 0, 'a lista veio');
+      Check(vResp.StatusCode = 404, 'GET nothing: 404');
+    finally
+      FreeAndNil(vResp);
+    end;
+
+    vClient.Delete('products', vResp);
+    try
+      Check(vResp.StatusCode = 405, 'DELETE products: 405');
     finally
       FreeAndNil(vResp);
     end;
   finally
-    vLoja.Free;
+    vShop.Free;
     vClient.Free;
     vServer.Free;
   end;
-  if gFalhas > 0 then
+  if gFailures > 0 then
     ExitCode := 1;
 end.

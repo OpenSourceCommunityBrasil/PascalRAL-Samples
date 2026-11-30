@@ -1,17 +1,17 @@
 # URIParams
 
-Rotas que recebem partes do caminho como parâmetros: `/uri/1/2/3` chega ao handler com `1`, `2` e `3` como params. Porte para Lazarus do `Delphi/Console/URIParams`. Use quando o identificador faz parte do endereço, e não da query.
+Rotas que recebem partes do caminho como parâmetros: `/uri/1/2/3` chega ao handler com `1`, `2` e `3` como params (os valores que o RAL entrega em `ARequest.Params`). Use quando o identificador faz parte do endereço (`/clientes/42`), e não da query (`?id=42`).
 
 ## Passo a passo
 
 1. `CreateRoute('/uri', ...)` com `AllowURIParams := True` aceita qualquer quantidade de partes depois da rota.
-2. `CreateRoute('/uri/:id1/:id2/:id3', ...)` aceita só as partes nomeadas, na quantidade certa.
+2. `CreateRoute('/uri/:id1/:id2/:id3', ...)` aceita só as partes nomeadas (`:id1`, `:id2` e `:id3`), na quantidade certa. Dentro do handler, `ARequest.ParamByName('id1')` dá o valor da primeira.
 
-O servidor em si é o do [ConsoleApplication](../ConsoleApplication) (motor `fpHTTP`). Os dois handlers respondem `Params.AsString`, para ver o que chegou.
+O servidor em si é o do [ConsoleApplication](../ConsoleApplication) (motor `fpHTTP`; no Delphi o mesmo programa usa Indy). Os dois handlers respondem `Params.AsString`, para ver o que chegou.
 
 ## Como rodar
 
-Pacotes: `PascalRAL` e `fphttpral`. Compile, execute e, com o programa rodando, peça ao servidor (porta 8000) de outro terminal:
+Pacotes: `PascalRAL` e o do motor (`fphttpral`). Compile, execute e, com o programa rodando, peça ao servidor (porta 8000) de outro terminal (no Windows, use o `curl.exe` do sistema ou o navegador):
 
 ```
 curl localhost:8000/uri/a/b
@@ -20,14 +20,14 @@ curl localhost:8000/uri/1/2/3
 
 ## O que aparece na tela
 
-No terminal do programa, ao subir, aparecem duas linhas (ENTER encerra o servidor):
+No terminal do programa, ao subir (ENTER encerra o servidor):
 
 ```
 server running on port: 8000
 press ENTER to end application...
 ```
 
-No terminal do `curl`, as respostas (a versão do `curl` na sua máquina pode ser outra):
+No terminal do `curl`, as respostas (a versão do `curl` e o nome do motor mudam de máquina para máquina):
 
 ```
 fpHttp, */*, localhost:8000, curl/8.5.0, a, b
@@ -38,4 +38,4 @@ Cada resposta é a lista de todos os parâmetros da requisição (`Params.AsStri
 
 ## Depois
 
-Guia: [rotas](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/rotas).
+Guia: [rotas](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/rotas). Rotas com tipos, parâmetro opcional e curinga: [RoutingExample](../RoutingExample).

@@ -31,9 +31,6 @@
       <Item>
         <PackageName Value="PascalRAL"/>
       </Item>
-      <Item>
-        <PackageName Value="RALPluginAuthPackage"/>
-      </Item>
     </RequiredPackages>
     <Units>
       <Unit>

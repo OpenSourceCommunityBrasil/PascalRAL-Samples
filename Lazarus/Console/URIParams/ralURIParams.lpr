@@ -2,14 +2,15 @@ program ralURIParams;
 
 {$IFDEF FPC}
   {$MODE DELPHI}{$H+}
+{$ELSE}
+  {$APPTYPE CONSOLE}
 {$ENDIF}
-{$APPTYPE CONSOLE}
 
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   SysUtils, Classes,
   RALServer, RALRequest, RALResponse, RALRoutes, RALTypes, RALConsts, RALMIMETypes,
-  RALfpHTTPServer;
+  {$IFDEF FPC}RALfpHTTPServer{$ELSE}RALIndyServer{$ENDIF};
 
 // URI params: the parts of the path after a route (/uri/1/2/3) as params.
 // The basics of a server are in ConsoleApplication.
@@ -30,7 +31,7 @@ type
 constructor TRALApplication.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FServer := TRALfpHttpServer.Create(nil);
+  FServer := {$IFDEF FPC}TRALfpHttpServer{$ELSE}TRALIndyServer{$ENDIF}.Create(nil);
 end;
 
 destructor TRALApplication.Destroy;
