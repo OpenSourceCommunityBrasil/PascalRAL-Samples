@@ -17,10 +17,10 @@ Os arquivos saem na pasta atual. Pacotes: `PascalRAL`, o motor `InProcRAL` (`inp
 
 ```
 openapi.json: valid JSON, 384 bytes, paths has 2 entries
-postman.json: valid JSON, 546 bytes, item has 2 entries
+postman.json: valid JSON, 549 bytes, item has 2 entries
 ```
 
-Os tamanhos são por volta de 384 e 546 bytes; mudam se o texto das rotas ou a versão do gerador mudarem.
+Os tamanhos são por volta de 384 e 549 bytes; mudam se o texto das rotas ou a versão do gerador mudarem.
 
 ## Depois
 
