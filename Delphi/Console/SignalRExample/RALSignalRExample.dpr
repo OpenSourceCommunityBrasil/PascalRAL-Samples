@@ -1,21 +1,22 @@
 program RALSignalRExample;
 
-// A SignalR hub on RAL: the official clients (@microsoft/signalr in the browser
-// or in Node, Microsoft.AspNetCore.SignalR.Client in .NET) connect to
-// http://localhost:8095/chat. Open http://localhost:8095/ for a chat page that
-// loads the official JavaScript client from a CDN.
-
+{$APPTYPE CONSOLE}
 {$IFDEF FPC}
   {$MODE DELPHI}{$H+}
-{$ELSE}
-  {$APPTYPE CONSOLE}
 {$ENDIF}
 
 uses
+  {$IFDEF UNIX}cthreads,{$ENDIF}
   Classes, SysUtils,
   {$IFDEF FPC}RALfpHTTPServer,{$ELSE}RALIndyServer,{$ENDIF}
   RALTypes, RALConsts, RALMIMETypes, RALServer, RALRequest, RALResponse, RALJson,
   RALWebSocketServer, RALWebSocketHub, RALSignalR;
+
+// A SignalR hub on RAL: the official Microsoft clients (@microsoft/signalr in the
+// browser or in Node, Microsoft.AspNetCore.SignalR.Client in .NET) connect to
+// http://localhost:8095/chat and call its methods. The basics of a server are in
+// ConsoleApplication. Open http://localhost:8095/ for a chat page that loads the
+// official JavaScript client from a CDN.
 
 const
   PAGE_HTML =
@@ -50,20 +51,21 @@ begin
   AResponse.Answer(HTTP_OK, PAGE_HTML, rctTEXTHTML);
 end;
 
-{ connection.invoke("SendMessage", user, text): every client gets ReceiveMessage }
+// connection.invoke("SendMessage", user, text): every client gets ReceiveMessage
 procedure TApp.SendMessage(ACall: TRALSignalRCall);
 begin
+  // Send only queues the record for each connection (MaxQueued); it never waits
   Hub.Send('ReceiveMessage', '[' + RALHubQuote(ACall.ArgAsString(0)) + ',' +
     RALHubQuote(ACall.ArgAsString(1)) + ']');
 end;
 
-{ connection.invoke("Echo", text) returns the text }
+// connection.invoke("Echo", text) returns the text
 procedure TApp.Echo(ACall: TRALSignalRCall);
 begin
   ACall.ReturnText('echo: ' + ACall.ArgAsString(0));
 end;
 
-{ connection.stream("Counter", n): n numbers, one every 200 ms }
+// connection.stream("Counter", n): n numbers, one every 200 ms
 procedure TApp.Counter(ACall: TRALSignalRCall);
 var
   vInt: Integer;
@@ -79,11 +81,13 @@ end;
 procedure TApp.Connected(AModule: TRALSignalRModule; AConnection: TRALWebSocketConnection);
 begin
   WriteLn('connected ', string(AConnection.ID));
+  Flush(Output);
 end;
 
 procedure TApp.Disconnected(AModule: TRALSignalRModule; AConnection: TRALWebSocketConnection);
 begin
   WriteLn('disconnected ', string(AConnection.ID));
+  Flush(Output);
 end;
 
 var
@@ -94,18 +98,25 @@ begin
   vServer := {$IFDEF FPC}TRALfpHttpServer{$ELSE}TRALIndyServer{$ENDIF}.Create(nil);
   vApp.Hub := TRALSignalRModule.Create(nil);
   try
+    // 1. the hub: the clients negotiate at /chat/negotiate and then open the WebSocket at /chat
     vApp.Hub.Path := '/chat';
+
+    // 2. the methods the clients invoke by name (a stream method sends items one by one)
     vApp.Hub.Methods.AddMethod('SendMessage', vApp.SendMessage);
     vApp.Hub.Methods.AddMethod('Echo', vApp.Echo);
     vApp.Hub.Methods.AddMethod('Counter', vApp.Counter);
+
+    // 3. connection events
     vApp.Hub.OnConnect := vApp.Connected;
     vApp.Hub.OnDisconnect := vApp.Disconnected;
     vApp.Hub.Server := vServer;
+
     vServer.CreateRoute('/', vApp.Page);
     vServer.Port := 8095;
     vServer.Active := True;
     WriteLn('SignalR hub at http://localhost:8095/chat; page at http://localhost:8095/');
-    WriteLn('Enter para terminar...');
+    WriteLn('Press ENTER to finish');
+    Flush(Output);
     ReadLn;
     vServer.Active := False;
   finally

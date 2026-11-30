@@ -1,12 +1,8 @@
 program ralgraphqlexample;
 
-// A GraphQL endpoint on RAL: http://localhost:8096/graphql. Open it in a browser
-// for GraphiQL (explore the schema in Docs, run queries); clients POST JSON.
-
+{$APPTYPE CONSOLE}
 {$IFDEF FPC}
   {$MODE DELPHI}{$H+}
-{$ELSE}
-  {$APPTYPE CONSOLE}
 {$ENDIF}
 
 uses
@@ -14,6 +10,12 @@ uses
   Classes, SysUtils,
   {$IFDEF FPC}RALfpHTTPServer,{$ELSE}RALIndyServer,{$ENDIF}
   RALTypes, RALServer, RALJson, RALGraphQLExecutor, RALGraphQLModule;
+
+// GraphQL is one endpoint where the client describes the data it wants (and only that)
+// in a query, instead of many fixed routes. TRALGraphQLModule serves the endpoint
+// from a schema written in SDL (the schema language) and resolvers (your methods that
+// answer a field). The basics of a server are in ConsoleApplication. Open
+// http://localhost:8096/graphql in a browser for GraphiQL; clients POST JSON.
 
 const
   SDL =
@@ -55,7 +57,7 @@ begin
   inherited;
 end;
 
-{ the resolvers answer JSON; the fields below read it unless they have a resolver }
+// the resolvers answer JSON; a field without one reads its name in the parent's JSON
 procedure TApp.ListBooks(AInfo: TRALGraphQLResolve);
 var
   vList: TRALJSONArray;
@@ -81,7 +83,7 @@ begin
       AInfo.ReturnJSON(Books.Get(vInt).ToJSON);
 end;
 
-{ Book.author: the stored text becomes an Author object }
+// Book.author: the stored text becomes an Author object
 procedure TApp.BookAuthor(AInfo: TRALGraphQLResolve);
 begin
   AInfo.ReturnJSON('{"name":' + TRALJSONObject(AInfo.Parent).Find('author').ToJSON + '}');
@@ -121,18 +123,24 @@ begin
   vServer := {$IFDEF FPC}TRALfpHttpServer{$ELSE}TRALIndyServer{$ENDIF}.Create(nil);
   vGraphQL := TRALGraphQLModule.Create(nil);
   try
+    // 1. the schema, in SDL: the types, and what a Query and a Mutation can ask
     vGraphQL.Schema.Text := SDL;
+
+    // 2. one resolver per field that needs code: type, field, method
     vGraphQL.Resolvers.AddResolver('Query', 'books', vApp.ListBooks);
     vGraphQL.Resolvers.AddResolver('Query', 'book', vApp.OneBook);
     vGraphQL.Resolvers.AddResolver('Book', 'author', vApp.BookAuthor);
     vGraphQL.Resolvers.AddResolver('Author', 'books', vApp.AuthorBooks);
     vGraphQL.Resolvers.AddResolver('Mutation', 'addBook', vApp.AddBook);
+
+    // 3. limits are checked before a query runs; MaxDepth is how deep it may nest
     vGraphQL.MaxDepth := 8;
     vGraphQL.Server := vServer;
     vServer.Port := 8096;
     vServer.Active := True;
     WriteLn('GraphQL at http://localhost:8096/graphql (GraphiQL in a browser)');
-    WriteLn('Enter para terminar...');
+    WriteLn('Press ENTER to finish');
+    Flush(Output);
     ReadLn;
     vServer.Active := False;
   finally

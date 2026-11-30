@@ -1,158 +1,84 @@
-﻿program RALWebSocketExample;
+program RALWebSocketExample;
 
 {$APPTYPE CONSOLE}
-
-{$I PascalRAL.inc}
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ENDIF}
 
 uses
-  System.Classes, System.SysUtils,
+  {$IFDEF UNIX}cthreads,{$ENDIF}
+  Classes, SysUtils,
+  {$IFDEF FPC}RALfpHTTPServer,{$ELSE}RALIndyServer,{$ENDIF}
+  RALTypes, RALServer, RALWebSocket, RALWebSocketServer, RALWebSocketClient;
 
-  // Choose here the engine of the server
-  RALIndyServer,
-
-  RALServer, RALRequest, RALResponse, RALTypes, RALConsts, RALJson, RALMIMETypes,
-  RALWebSocket, RALWebSocketServer, RALWebSocketHub, RALWebSocketClient, RALWebSocketHubClient;
+// A WebSocket route keeps the connection open after the handshake, and server and
+// client send messages to each other whenever they want (chat, live panels,
+// notifications). The basics of a server are in ConsoleApplication. Run it with
+// --serve to keep the server up for a browser or another client (ws://localhost:8090/ws/echo).
+// For calls, events and groups on top of WebSocket, see HubExample.
 
 type
   TApp = class
   public
-    // handlers run on server threads
     procedure Echo(AConnection: TRALWebSocketConnection; AMessage: TRALWebSocketMessage);
-    procedure HubConnect(AHub: TRALHubModule; AConnection: TRALWebSocketConnection);
-    procedure HubDisconnect(AHub: TRALHubModule; AConnection: TRALWebSocketConnection);
-    procedure ChatSend(ACall: TRALHubCall);
-    procedure Page(ARequest: TRALRequest; AResponse: TRALResponse);
-    // of the embedded clients
-    procedure HubEvent(ASender: TRALHubClient; const ATarget: StringRAL; AArgs: TRALJSONArray);
     procedure ClientMessage(ASender: TRALWebSocketClient; AMessage: TRALWebSocketMessage);
   end;
 
-const
-  PAGE_HTML =
-    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>RAL WebSocket</title></head><body>' +
-    '<h3>RAL hub chat (room: lobby)</h3><div id="log"></div>' +
-    '<input id="t" size="40" placeholder="type and press Enter">' +
-    '<script src="/ralhub.js"></script><script>' +
-    'var hub = new RalHub(''/chat'');' +
-    'hub.on(''Chat.Message'', function(t){' +
-    ' var d = document.createElement(''div''); d.textContent = t;' +
-    ' document.getElementById(''log'').appendChild(d); });' +
-    'hub.start().then(function(){ return hub.join(''lobby''); });' +
-    'document.getElementById(''t'').addEventListener(''keydown'', function(e){' +
-    ' if (e.key === ''Enter'' && this.value) {' +
-    '  hub.invoke(''Chat.Send'', ''lobby'', this.value); this.value = ''''; } });' +
-    '</script></body></html>';
-
 procedure TApp.Echo(AConnection: TRALWebSocketConnection; AMessage: TRALWebSocketMessage);
 begin
+  // 2. runs on a server thread for each message; Send only queues it (the
+  //    connection's outbox is bounded by MaxQueued, 4 MB, and a thread drains it)
   AConnection.Send('echo: ' + AMessage.Text);
-end;
-
-procedure TApp.HubConnect(AHub: TRALHubModule; AConnection: TRALWebSocketConnection);
-begin
-  WriteLn('hub: connected ', string(AConnection.ID));
-end;
-
-procedure TApp.HubDisconnect(AHub: TRALHubModule; AConnection: TRALWebSocketConnection);
-begin
-  WriteLn('hub: disconnected ', string(AConnection.ID));
-end;
-
-procedure TApp.ChatSend(ACall: TRALHubCall);
-begin
-  // args: [room, text]
-  ACall.Hub.EmitToGroup(ACall.ArgAsString(0), 'Chat.Message',
-    '[' + RALHubQuote(ACall.ArgAsString(1)) + ']');
-  ACall.ReturnJSON('true');
-end;
-
-procedure TApp.Page(ARequest: TRALRequest; AResponse: TRALResponse);
-begin
-  AResponse.Answer(HTTP_OK, PAGE_HTML, rctTEXTHTML);
-end;
-
-procedure TApp.HubEvent(ASender: TRALHubClient; const ATarget: StringRAL; AArgs: TRALJSONArray);
-begin
-  if AArgs <> nil then
-    WriteLn('hub event: ', string(ATarget), ' ', string(AArgs.ToJSON))
-  else
-    WriteLn('hub event: ', string(ATarget));
 end;
 
 procedure TApp.ClientMessage(ASender: TRALWebSocketClient; AMessage: TRALWebSocketMessage);
 begin
-  WriteLn('echo client received: ', string(AMessage.Text));
-end;
-
-procedure RunDemo(AApp: TApp);
-var
-  vHub: TRALHubClient;
-  vEcho: TRALWebSocketClient;
-begin
-  vHub := TRALHubClient.Create(nil);
-  vEcho := TRALWebSocketClient.Create(nil);
-  try
-    vHub.URL := 'ws://127.0.0.1:8090/chat';
-    vHub.OnHubEvent := {$IFDEF FPC}@{$ENDIF}AApp.HubEvent;
-    vHub.Connect;
-    vHub.JoinGroup('lobby');
-    vHub.Invoke('Chat.Send', '["lobby","hello from Pascal"]');
-    Sleep(500);
-
-    vEcho.URL := 'ws://127.0.0.1:8090/ws/echo';
-    vEcho.OnMessage := {$IFDEF FPC}@{$ENDIF}AApp.ClientMessage;
-    vEcho.Connect;
-    vEcho.Send('ping');
-    Sleep(500);
-    vEcho.Disconnect;
-    vHub.Disconnect;
-  finally
-    FreeAndNil(vEcho);
-    FreeAndNil(vHub);
-  end;
+  // runs on the client's reading thread
+  WriteLn('client received: ', string(AMessage.Text));
+  Flush(Output);
 end;
 
 var
-  FApp: TApp;
-  FServer: TRALServer;
-  FSockets: TRALWebSocketModule;
-  FHub: TRALHubModule;
-  FRoute: TRALWebSocketRoute;
+  vApp: TApp;
+  vServer: TRALServer;
+  vSockets: TRALWebSocketModule;
+  vRoute: TRALWebSocketRoute;
+  vClient: TRALWebSocketClient;
 begin
-  FApp := TApp.Create;
-  FServer := TRALIndyServer.Create(nil);
-  FSockets := TRALWebSocketModule.Create(nil);
-  FHub := TRALHubModule.Create(nil);
+  vApp := TApp.Create;
+  vServer := {$IFDEF FPC}TRALfpHttpServer{$ELSE}TRALIndyServer{$ENDIF}.Create(nil);
+  vSockets := TRALWebSocketModule.Create(nil);
+  vClient := TRALWebSocketClient.Create(nil);
   try
-    FSockets.Server := FServer;
-    FSockets.Domain := '/ws';
-    FRoute := FSockets.CreateWebSocketRoute('/echo', {$IFDEF FPC}@{$ENDIF}FApp.Echo);
-    FRoute.Deflate := True;
+    // 1. the module and one route: ws://host:port/ws/echo
+    vSockets.Server := vServer;
+    vSockets.Domain := '/ws';
+    vRoute := vSockets.CreateWebSocketRoute('/echo', vApp.Echo);
+    // permessage-deflate: compresses the messages when the client offers it
+    vRoute.Deflate := True;
+    vServer.Port := 8090;
+    vServer.Active := True;
+    WriteLn('WebSocket echo at ws://localhost:8090/ws/echo');
+    Flush(Output);
 
-    FHub.Server := FServer;
-    FHub.Path := '/chat';
-    FHub.ClientGroups := True;
-    FHub.Methods.AddMethod('Chat.Send', {$IFDEF FPC}@{$ENDIF}FApp.ChatSend);
-    FHub.OnConnect := {$IFDEF FPC}@{$ENDIF}FApp.HubConnect;
-    FHub.OnDisconnect := {$IFDEF FPC}@{$ENDIF}FApp.HubDisconnect;
+    // 3. the client: connect, send, and read what comes back in OnMessage
+    vClient.URL := 'ws://127.0.0.1:8090/ws/echo';
+    vClient.OnMessage := vApp.ClientMessage;
+    vClient.Connect;
+    vClient.Send('ping');
+    Sleep(500);
+    vClient.Disconnect;
 
-    FServer.CreateRoute('/', {$IFDEF FPC}@{$ENDIF}FApp.Page);
-    FServer.Port := 8090;
-    FServer.Start;
-    WriteLn('RALServer running on Port ', FServer.Port, ', open http://localhost:8090/');
-
-    if ParamStr(1) = '--demo' then
-      RunDemo(FApp)
-    else
+    if ParamStr(1) = '--serve' then
     begin
       WriteLn('Press ENTER to finish');
       ReadLn;
     end;
+    vServer.Active := False;
   finally
-    FServer.Stop;
-    FreeAndNil(FHub);
-    FreeAndNil(FSockets);
-    FreeAndNil(FServer);
-    FreeAndNil(FApp);
+    vClient.Free;
+    vSockets.Free;
+    vServer.Free;
+    vApp.Free;
   end;
 end.

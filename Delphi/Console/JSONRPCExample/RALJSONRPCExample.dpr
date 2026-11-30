@@ -1,217 +1,153 @@
-﻿program RALJSONRPCExample;
+program RALJSONRPCExample;
 
 {$APPTYPE CONSOLE}
-
-{$I PascalRAL.inc}
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ENDIF}
 
 uses
-  System.Classes, System.SysUtils,
-
-  // Choose here the engine of the server and of the client
-  RALIndyServer, RALIndyClient,
-  //RALSynopseServer,
-
+  {$IFDEF UNIX}cthreads,{$ENDIF}
+  Classes, SysUtils,
+  {$IFDEF FPC}RALfpHTTPServer, RALfpHTTPClient,{$ELSE}RALIndyServer, RALIndyClient,{$ENDIF}
   RALServer, RALClient, RALTypes, RALJson,
-  RALJSONRPC, RALJSONRPCModule, RALJSONRPCClient
-  {$IFDEF RALHasExtRTTI}, RALJSONRPCObjects{$ENDIF};
+  RALJSONRPC, RALJSONRPCModule, RALJSONRPCClient;
+
+// JSON-RPC 2.0 calls a procedure of the server by name, with the parameters as JSON,
+// over one POST route. TRALJSONRPCModule answers, TRALJSONRPCClient calls. The basics
+// of a server are in ConsoleApplication. The program calls its own server and exits;
+// with --serve it stays up (ENTER ends it) for curl. Several calls in one POST are in
+// JSONRPCBatchExample.
 
 type
-  TMetodos = class
+  TMethods = class
   public
-    // the methods run on the threads of the server: do not write to the console from them
-    Notificacoes: Integer;
-    procedure Agora(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
-    procedure Falha(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
-    procedure Saudacao(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
-    procedure Soma(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+    // the methods run on server threads: do not write to the console from them
+    Notifications: Integer;
+    procedure Now(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+    procedure Fail(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+    procedure Greeting(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+    procedure Sum(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
   end;
 
-procedure TMetodos.Agora(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+procedure TMethods.Now(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
 begin
-  AResult.SetString(StringRAL(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now)));
+  AResult.SetString(StringRAL(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', SysUtils.Now)));
 end;
 
-procedure TMetodos.Falha(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+procedure TMethods.Fail(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
 begin
   // the code, the message and (optional) data as JSON text
-  raise ERALJSONRPCError.CreateRPC(-1, 'Saldo insuficiente', '{"saldo": 10}');
+  raise ERALJSONRPCError.CreateRPC(-1, 'Insufficient funds', '{"balance": 10}');
 end;
 
-procedure TMetodos.Saudacao(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+procedure TMethods.Greeting(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
 begin
   if ARequest.IsNotification then
-    Inc(Notificacoes) // a notification: nobody waits for an answer
+    Inc(Notifications) // a notification: nobody waits for an answer
   else
-    AResult.SetString('Ola, ' + ARequest.Param('nome').AsString + '!');
+    AResult.SetString('Hello, ' + ARequest.Param('name').AsString + '!');
 end;
 
-procedure TMetodos.Soma(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
+procedure TMethods.Sum(Sender: TObject; ARequest: TRALJSONRPCRequest; AResult: TRALJSONRPCResult);
 begin
-  // by name ({"a":2,"b":3}) or by position ([2,3]), the declared Param finds both
+  // by name ({"a":2,"b":3}) or by position ([2,3]): the declared Param finds both
   AResult.SetInteger(ARequest.Param('a').AsInt64 + ARequest.Param('b').AsInt64);
 end;
 
-{$IFDEF RALHasExtRTTI}
-type
-  // the public methods become JSON-RPC methods: calc.Somar, calc.Dividir
-  TCalculadora = class
-  public
-    function Dividir(A, B: Double): Double;
-    function Somar(A, B: Integer): Integer;
-  end;
-
-function TCalculadora.Dividir(A, B: Double): Double;
-begin
-  if B = 0 then
-    raise ERALJSONRPCError.CreateRPC(-2, 'Divisao por zero');
-  Result := A / B;
-end;
-
-function TCalculadora.Somar(A, B: Integer): Integer;
-begin
-  Result := A + B;
-end;
-{$ENDIF}
-
-procedure ChamarTudo(ARPC: TRALJSONRPCClient; AMetodos: TMetodos);
+procedure CallAll(ARPC: TRALJSONRPCClient; AMethods: TMethods);
 var
-  vParams, vResultado: TRALJSON;
-  vLote: TRALJSONRPCBatch;
-  vSoma, vSaudacao, vFalha: IntegerRAL;
+  vParams, vResult: TRALJSON;
 begin
-  // Call: params as TRALJSON (an object or an array), the result is yours to free
+  // Call: params as TRALJSON (an object or an array); the result is yours to free
   vParams := TRALJSON.ParseJSON('{"a": 2, "b": 3}');
   try
-    vResultado := ARPC.Call('soma', vParams);
+    vResult := ARPC.Call('sum', vParams);
     try
-      WriteLn('soma(2, 3)         = ', vResultado.AsInt64);
+      WriteLn('sum(2, 3)        = ', vResult.AsInt64);
     finally
-      vResultado.Free;
+      vResult.Free;
     end;
   finally
     vParams.Free;
   end;
 
   // CallText: params and result as JSON text; by position this time
-  WriteLn('soma([10, 20])     = ', ARPC.CallText('soma', '[10, 20]'));
-  WriteLn('saudacao           = ', ARPC.CallText('saudacao', '{"nome": "Maria"}'));
-  WriteLn('agora              = ', ARPC.CallText('agora'));
+  WriteLn('sum([10, 20])    = ', ARPC.CallText('sum', '[10, 20]'));
+  WriteLn('greeting         = ', ARPC.CallText('greeting', '{"name": "Maria"}'));
+  WriteLn('now              = ', ARPC.CallText('now'));
 
   // an ERALJSONRPCError of the server comes back as the same exception
   try
-    ARPC.Call('falha');
+    ARPC.Call('fail');
   except
     on E: ERALJSONRPCError do
-      WriteLn('falha              = erro ', E.Code, ' "', E.Message, '" data ', E.Data);
+      WriteLn('fail             = error ', E.Code, ' "', E.Message, '" data ', E.Data);
   end;
 
-  // a call with wrong params is answered by the dispatcher: Invalid params
+  // wrong params are refused before the method runs: Invalid params
   try
-    ARPC.CallText('soma', '["x", 1]');
+    ARPC.CallText('sum', '["x", 1]');
   except
     on E: ERALJSONRPCError do
-      WriteLn('soma("x", 1)       = erro ', E.Code, ' "', E.Message, '"');
+      WriteLn('sum("x", 1)      = error ', E.Code, ' "', E.Message, '"');
   end;
 
-  // a notification gets no answer
-  vParams := TRALJSON.ParseJSON('{"nome": "Joao"}');
+  // a notification has no id and gets no answer
+  vParams := TRALJSON.ParseJSON('{"name": "John"}');
   try
-    ARPC.Notify('saudacao', vParams);
+    ARPC.Notify('greeting', vParams);
   finally
     vParams.Free;
   end;
-  WriteLn('notificacao        = enviada, o servidor contou ', AMetodos.Notificacoes);
-
-  // a batch: one POST, the answers by the position Call returned
-  vLote := ARPC.NewBatch;
-  try
-    vParams := TRALJSON.ParseJSON('[7, 8]');
-    try
-      vSoma := vLote.Call('soma', vParams);
-    finally
-      vParams.Free;
-    end;
-    vLote.Notify('agora');
-    vSaudacao := vLote.Call('saudacao', nil);   // without params: Invalid params
-    vFalha := vLote.Call('falha');
-    vLote.Send;
-
-    WriteLn('lote soma          = ', vLote.Value(vSoma).AsInt64);
-    WriteLn('lote saudacao      = erro ', vLote.ErrorCode(vSaudacao), ' ', vLote.ErrorMessage(vSaudacao));
-    WriteLn('lote falha         = erro ', vLote.ErrorCode(vFalha), ' ', vLote.ErrorMessage(vFalha));
-  finally
-    vLote.Free;
-  end;
+  WriteLn('notification     = sent, the server counted ', AMethods.Notifications);
 end;
 
 var
-  FServer: TRALServer;
-  FModule: TRALJSONRPCModule;
-  FClient: TRALClient;
-  FRPC: TRALJSONRPCClient;
-  FMetodos: TMetodos;
+  vServer: TRALServer;
+  vModule: TRALJSONRPCModule;
+  vClient: TRALClient;
+  vRPC: TRALJSONRPCClient;
+  vMethods: TMethods;
   vMethod: TRALJSONRPCMethod;
-  {$IFDEF RALHasExtRTTI}
-  FCalculadora: TCalculadora;
-  {$ENDIF}
 begin
-  FMetodos := TMetodos.Create;
-  FServer := TRALIndyServer.Create(nil);
-  FModule := TRALJSONRPCModule.Create(nil);
-  FClient := TRALClient.Create(nil);
-  FRPC := TRALJSONRPCClient.Create(nil);
-  {$IFDEF RALHasExtRTTI}
-  FCalculadora := TCalculadora.Create;
-  {$ENDIF}
+  vMethods := TMethods.Create;
+  vServer := {$IFDEF FPC}TRALfpHttpServer{$ELSE}TRALIndyServer{$ENDIF}.Create(nil);
+  vModule := TRALJSONRPCModule.Create(nil);
+  vClient := TRALClient.Create(nil);
+  vRPC := TRALJSONRPCClient.Create(nil);
   try
-    // server: the module answers POST /rpc
-    FModule.Server := FServer;
-    vMethod := FModule.Methods.AddMethod('soma', FMetodos.Soma, 'soma dois inteiros');
+    // 1. the module answers POST /rpc (Path changes it)
+    vModule.Server := vServer;
+
+    // 2. the methods; declared params are checked (count and type) before the method
+    vMethod := vModule.Methods.AddMethod('sum', vMethods.Sum, 'adds two integers');
     vMethod.Params.AddParam('a', jptInteger);
     vMethod.Params.AddParam('b', jptInteger);
-    vMethod := FModule.Methods.AddMethod('saudacao', FMetodos.Saudacao);
-    vMethod.Params.AddParam('nome', jptString);
-    FModule.Methods.AddMethod('agora', FMetodos.Agora);
-    FModule.Methods.AddMethod('falha', FMetodos.Falha);
-    {$IFDEF RALHasExtRTTI}
-    RALJSONRPCRegisterObject(FModule.Dispatcher, FCalculadora, 'calc');
-    {$ENDIF}
-    FServer.Port := 8000;
-    FServer.Start;
-    WriteLn('RALServer running on Port ' + IntToStr(FServer.Port) + ', JSON-RPC at ' + string(FModule.Path));
+    vMethod := vModule.Methods.AddMethod('greeting', vMethods.Greeting);
+    vMethod.Params.AddParam('name', jptString);
+    vModule.Methods.AddMethod('now', vMethods.Now);
+    vModule.Methods.AddMethod('fail', vMethods.Fail);
+    vServer.Port := 8000;
+    vServer.Active := True;
+    WriteLn('JSON-RPC at http://localhost:8000', string(vModule.Path));
 
-    // client in the same process
-    FClient.EngineType := 'Indy';
-    FClient.BaseURL.Text := 'http://127.0.0.1:8000';
-    FRPC.Client := FClient;
-    ChamarTudo(FRPC, FMetodos);
-
-    {$IFDEF RALHasExtRTTI}
-    WriteLn('calc.Somar([4, 5])   = ', FRPC.CallText('calc.Somar', '[4, 5]'));
-    WriteLn('calc.Dividir([1, 4]) = ', FRPC.CallText('calc.Dividir', '[1, 4]'));
-    try
-      FRPC.CallText('calc.Dividir', '[1, 0]');
-    except
-      on E: ERALJSONRPCError do
-        WriteLn('calc.Dividir([1, 0]) = erro ', E.Code, ' "', E.Message, '"');
-    end;
-    {$ENDIF}
+    // 3. the client: a TRALClient for the address, a TRALJSONRPCClient over it
+    vClient.EngineType := {$IFDEF FPC}'fpHTTP'{$ELSE}'Indy'{$ENDIF};
+    vClient.BaseURL.Text := 'http://127.0.0.1:8000';
+    vRPC.Client := vClient;
+    CallAll(vRPC, vMethods);
 
     if ParamStr(1) = '--serve' then
     begin
       WriteLn('Press ENTER to finish');
       ReadLn;
     end;
+    vServer.Active := False;
   finally
-    FServer.Stop;
-    {$IFDEF RALHasExtRTTI}
-    RALJSONRPCUnregisterObject(FModule.Dispatcher, FCalculadora);
-    FreeAndNil(FCalculadora);
-    {$ENDIF}
-    FreeAndNil(FRPC);
-    FreeAndNil(FClient);
-    FreeAndNil(FModule);
-    FreeAndNil(FServer);
-    FreeAndNil(FMetodos);
+    vRPC.Free;
+    vClient.Free;
+    vModule.Free;
+    vServer.Free;
+    vMethods.Free;
   end;
 end.
