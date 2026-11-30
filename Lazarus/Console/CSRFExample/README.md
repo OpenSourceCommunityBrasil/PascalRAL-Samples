@@ -7,7 +7,7 @@
 1. O plugin: `Csrf.Server := Servidor` e `Csrf.Secret`, o segredo que assina os tokens (o mesmo em todos os servidores atrás de um balanceador; vazio usa um aleatório que morre com o processo e dá 403 depois de reiniciar). O servidor mínimo está no [ConsoleApplication](../ConsoleApplication); aqui ele roda na memória (InProc) e o cliente é a sonda.
 2. A rota `/form` entrega o token com `Csrf.Token(ARequest, AResponse)`: ele vai no corpo e no cookie `ral_csrf` da resposta. Numa página de verdade o modelo usa `{{{csrf_field}}}` ou `{{csrf_token}}` (veja o [WebPagesExample](../WebPagesExample)).
 3. Um POST sem token: 403.
-4. Um POST com o cookie e o cabeçalho `X-CSRF-Token` iguais e válidos: 200. Com o cabeçalho inventado: 403.
+4. Um POST com o cabeçalho `X-CSRF-Token` igual ao cookie, e válido: 200. O cookie `ral_csrf` não é enviado à mão: o `TRALClient` o guardou no jar dele (`Client.Cookies`) ao receber a resposta de `/form` e o devolve sozinho. Com o cabeçalho inventado: 403.
 
 Com `Csrf.WebModule` ligado a um `TRALWebModule` o token também fica amarrado à sessão do navegador (um token de outra sessão é recusado); este exemplo não usa sessão, então o token vale para qualquer navegador que o tenha.
 

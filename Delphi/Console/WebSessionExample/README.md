@@ -10,7 +10,7 @@ Uma *sessão web* guarda dados de cada visitante (quem está logado, um carrinho
 4. `RegenerateSession` no login: um identificador novo mantendo o conteúdo, contra *fixação de sessão* (quando o atacante já conhece o id que a vítima vai usar).
 5. `EndSession` no logout: apaga a sessão e manda o navegador largar o cookie.
 
-A sonda devolve o cookie `ral_websession` a cada chamada, como um navegador faz. O motor InProc não tem jar de cookies; um cliente de rede com jar (Indy, netHTTP) faria isso sozinho. Quando a sessão é em memória o módulo limita o total em `MaxSessions` (100000): passado disso um navegador novo recebe 503 e nenhuma sessão existente cai.
+A sonda não mexe em cookie: o `TRALClient` guarda o `ral_websession` de cada resposta no jar dele (`Client.Cookies`) e o devolve a cada chamada, como um navegador faz. O motor InProc não tem jar de biblioteca; o jar do próprio RAL cobre os motores que não têm (fpHTTP, InProc, mORMot2, NgHttp2), e Indy e netHTTP usam o da biblioteca. Quando a sessão é em memória o módulo limita o total em `MaxSessions` (100000): passado disso um navegador novo recebe 503 e nenhuma sessão existente cai.
 
 ## Como rodar
 

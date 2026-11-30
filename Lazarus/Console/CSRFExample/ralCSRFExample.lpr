@@ -16,7 +16,8 @@ uses
 // TRALCSRFPlugin refuses with 403 every request that changes state unless it brings
 // the token it gave out, in a cookie and again in a header or form field (a page of
 // another site cannot read the cookie to repeat it). The basics of a server are in
-// ConsoleApplication; here it runs in memory (InProc) and the client is the probe.
+// ConsoleApplication; here it runs in memory (InProc) and the client is the probe,
+// whose own cookie jar (Client.Cookies) keeps the ral_csrf cookie and sends it back.
 
 type
   TApp = class
@@ -38,15 +39,13 @@ begin
   AResponse.Answer(HTTP_OK, 'paid', rctTEXTPLAIN);
 end;
 
-procedure Post(AClient: TRALClient; const AWhat, AToken, ACookie: string);
+procedure Post(AClient: TRALClient; const AWhat, AToken: string);
 var
   vResp: TRALResponse;
 begin
   AClient.Request.Clear;
   if AToken <> '' then
     AClient.Request.AddHeader('X-CSRF-Token', StringRAL(AToken));
-  if ACookie <> '' then
-    AClient.Request.AddCookie('ral_csrf', StringRAL(ACookie));
   vResp := nil;
   AClient.Post('pay', vResp);
   try
@@ -82,7 +81,7 @@ begin
     vClient.BaseURL.Text := 'inproc://csrf';
 
     // 3. a POST with no token is refused
-    Post(vClient, 'POST without token', '', '');
+    Post(vClient, 'POST without token', '');
 
     vResp := nil;
     vClient.Get('form', vResp);
@@ -92,10 +91,11 @@ begin
       vResp.Free;
     end;
 
-    // 4. cookie and header carrying the same valid token: accepted
-    Post(vClient, 'POST with the token', vToken, vToken);
+    // 4. the cookie of the answer is in the client's jar and goes by itself; the
+    //    header repeats the token: accepted
+    Post(vClient, 'POST with the token', vToken);
     // an attacker's page cannot read the cookie: the header is a guess
-    Post(vClient, 'POST with a forged header', 'forged.token', vToken);
+    Post(vClient, 'POST with a forged header', 'forged.token');
   finally
     vApp.Csrf.Free;
     vApp.Free;

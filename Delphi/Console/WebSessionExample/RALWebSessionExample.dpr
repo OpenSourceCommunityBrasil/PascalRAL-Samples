@@ -13,8 +13,9 @@ uses
 
 // A web session keeps data per visitor: the browser holds only a cookie, the server
 // (or the cookie itself) holds the values. The basics of a server are in
-// ConsoleApplication; here it runs in memory (InProc) and the client is the probe,
-// which sends back the session cookie by hand, as a browser would.
+// ConsoleApplication; here it runs in memory (InProc) and the client is the probe:
+// TRALClient keeps the session cookie in its own jar (Client.Cookies) and sends it
+// back by itself, as a browser would.
 // Run it with --cookie to keep the session in the browser instead of a store.
 
 type
@@ -55,25 +56,15 @@ begin
   AResponse.Answer(HTTP_OK, 'logged out', rctTEXTPLAIN);
 end;
 
-var
-  gCookie: StringRAL;
-
 procedure Ask(AClient: TRALClient; const APath: string);
 var
   vResp: TRALResponse;
-  vCookie: TRALCookie;
 begin
-  AClient.Request.Clear;
-  if gCookie <> '' then
-    AClient.Request.AddCookie('ral_websession', gCookie);
+  // no cookie code: the client files the session cookie of each answer and sends it back
   vResp := nil;
   AClient.Get(StringRAL(APath), vResp);
   try
     WriteLn('GET /', APath, ' -> ', string(vResp.ResponseText));
-    // the session cookie the answer sets, to send back next time
-    vCookie := GetRALCookieFromParam('ral_websession', vResp.Params);
-    if vCookie.Name <> '' then
-      gCookie := vCookie.Value;
   finally
     vResp.Free;
   end;
@@ -120,8 +111,7 @@ begin
     Ask(vClient, 'me');
     Ask(vClient, 'login/ana');
     Ask(vClient, 'me');
-    Ask(vClient, 'logout');
-    gCookie := '';   // the answer told the browser to drop the cookie
+    Ask(vClient, 'logout');   // the answer tells the client to drop the cookie
     Ask(vClient, 'me');
     vStore.Clear;
   finally
