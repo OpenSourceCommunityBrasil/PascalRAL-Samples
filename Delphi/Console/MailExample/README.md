@@ -1,18 +1,29 @@
 # MailExample
 
-Programa de console que envia e recebe e-mail com o PascalRAL 2.0 (pacote `RALModuleMailPackage`). Servidor, cliente e fila rodam no mesmo programa, que sai ao terminar.
+Enviar e-mail por SMTP com o `TRALSMTPClient`. SMTP é o protocolo com que um programa entrega uma mensagem a um servidor de e-mail, que a repassa ao destinatário. Este exemplo mostra as duas pontas num programa só: um `TRALSMTPServer` (o servidor que recebe) na porta 2525 e o cliente que envia para ele, então roda sem conta nem servidor de verdade. Use o cliente quando a sua aplicação precisa mandar e-mail (aviso, recibo, relatório).
 
-## O que ele faz
+## Passo a passo
 
-1. Sobe um `TRALSMTPServer` na porta 2525 (só a porta comum, sem TLS) que aceita destinatários de `example.com`, recusa os outros com 550 e mostra cada mensagem que chega, conferindo a assinatura DKIM com um `TRALDKIMVerifier`.
-2. Cria uma chave Ed25519 para o `TRALDKIMSigner` e mostra o registro TXT que iria no DNS (`q1._domainkey.example.com`).
-3. Envia com um `TRALSMTPClient` uma mensagem com texto, HTML e um anexo CSV, assinada com DKIM, para um destinatário aceito e outro recusado, e mostra a resposta do servidor a cada um (`Results`).
-4. Põe mais três mensagens num `TRALMailQueue`, que as envia em segundo plano; os eventos `OnDelivered`/`OnBounced` mostram o resultado.
+1. Suba o `TRALSMTPServer` só na porta comum (`Port := 2525`, `SubmissionPort := 0`, `TLSPort := 0`, sem TLS). O evento `OnRcptTo` aceita apenas endereços de `example.com` (um servidor que aceita qualquer endereço vira um relé aberto) e `OnMessage` mostra cada mensagem que chega.
+2. Aponte o `TRALSMTPClient` para ele: `Host`, `Port` e `Security := msNone`. Com um provedor de verdade, troque por `msStartTLS` (porta 587) ou `msImplicitTLS` (porta 465), preencha `UserName` e `Password` (no Gmail, uma senha de app) e deixe a OpenSSL, a biblioteca de criptografia, ao lado do executável.
+3. Monte o `TRALMailMessage`: remetente, destinatários, assunto, texto, HTML e um anexo CSV.
+4. `Send` envia e `Results` traz a resposta do servidor a cada destinatário: 250 para o aceito, 550 para o recusado.
 
-## Com um provedor de verdade
-
-No cliente, troque `Host`, `Port` e `Security` (`msStartTLS` na 587 ou `msImplicitTLS` na 465) e preencha `UserName` e `Password` (no Gmail, uma senha de app, ou `AccessToken` com OAuth2). Com TLS, a OpenSSL precisa estar ao lado do executável. Para o servidor aceitar TLS e login (portas 587 e 465), veja o comentário no fonte.
+O resto de um programa de console está em [ConsoleApplication](../ConsoleApplication).
 
 ## Como rodar
 
-Instale/compile `PascalRAL`, `RALNetPackage`, `RALCryptoCurvesPackage`, `RALHostingJobQueuePackage` e `RALModuleMailPackage`, compile o projeto e execute.
+Pacotes: `PascalRAL` e `RALModuleMailPackage` (que usa `RALNetPackage`, `RALCryptoCurvesPackage` e `RALHostingJobQueuePackage`). Compile e execute; o programa sai sozinho.
+
+## O que aparece na tela
+
+```
+SMTP server running on port 2525
+server: from <ana@example.com> to bob@example.com, "Report for Bob", 1 attachment(s)
+client: bob@example.com -> 250 2.1.5 ok
+client: someone@elsewhere.org -> 550 5.7.1 relay not permitted
+```
+
+## Depois
+
+Guia: [Enviar e-mail](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/email-envio) e [Servidor SMTP](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/email-servidor). Assinar a mensagem com DKIM: [DKIMExample](../DKIMExample). Enviar em segundo plano, com nova tentativa: [MailQueueExample](../MailQueueExample). Mandar pelo HTTP: [MailRestExample](../MailRestExample).

@@ -7,31 +7,23 @@ program ralMailboxServerExample;
 
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
-  Classes, SysUtils, SyncObjs,
-  RALTypes, RALMailMIME, RALSMTPClient, RALSMTPServer, RALMailStore, RALIMAPServer,
-  RALIMAPClient;
+  Classes, SysUtils,
+  RALTypes, RALMailMIME, RALSMTPServer, RALMailStore, RALIMAPServer;
 
-// A small mail server with PascalRAL (package RALModuleMailPackage), in one program:
-//  - TRALSMTPServer on port 2525 receives mail for @example.com and drops it into
-//    the mailbox of the user before the @, kept by a TRALMailStore in a folder;
-//  - TRALIMAPServer on port 1143 serves those mailboxes (user ana, password secret);
-//  - TRALSMTPClient sends two messages and TRALIMAPClient lists and reads them.
-// No TLS, so it runs without OpenSSL; for real use set SSL.CertFile/KeyFile and
-// SSL.Enabled on both servers (ports 465/993 open too) and use TLS in the clients.
+// A small mail server with PascalRAL (package RALModuleMailPackage): a
+// TRALSMTPServer receives mail for @example.com and drops it into the mailbox of
+// the user before the @, kept by a TRALMailStore in a folder; a TRALIMAPServer
+// serves those mailboxes. Ports: RAL_SMTP_PORT (default 2525) and RAL_IMAP_PORT
+// (default 1143). Read the mailbox with IMAPClientExample or any mail program.
+// No TLS, so no OpenSSL is needed; in real use fill SSL.CertFile/KeyFile and set
+// SSL.Enabled on both servers (ports 465/993 open too).
 
 var
-  GLock: TCriticalSection;
   GStore: TRALMailStore;
 
-procedure Log(const AText: string);
+function EnvPort(const AName: string; ADefault: Integer): Integer;
 begin
-  GLock.Acquire;
-  try
-    WriteLn(AText);
-    Flush(Output);
-  finally
-    GLock.Release;
-  end;
+  Result := StrToIntDef(GetEnvironmentVariable(AName), ADefault);
 end;
 
 type
@@ -65,33 +57,28 @@ begin
     vUser := LowerCase(Copy(AEnvelope.Recipients[vInt], 1, Pos('@', AEnvelope.Recipients[vInt]) - 1));
     AData.Position := 0;
     GStore.Deliver(StringRAL(vUser), AData);
-    Log('smtp: stored a message for ' + vUser);
+    WriteLn('smtp: stored a message for ', vUser);
+    Flush(Output);
   end;
 end;
 
 var
   FDemo: TDemo;
   FSMTP: TRALSMTPServer;
-  FIMAPServer: TRALIMAPServer;
-  FSender: TRALSMTPClient;
-  FReader: TRALIMAPClient;
+  FIMAP: TRALIMAPServer;
   FMsg: TRALMailMessage;
-  FUIDs: TStringList;
-  FInt: Integer;
 begin
-  GLock := TCriticalSection.Create;
   FDemo := TDemo.Create;
   GStore := TRALMailStore.Create(nil);
   FSMTP := TRALSMTPServer.Create(nil);
-  FIMAPServer := TRALIMAPServer.Create(nil);
-  FSender := TRALSMTPClient.Create(nil);
-  FReader := TRALIMAPClient.Create(nil);
+  FIMAP := TRALIMAPServer.Create(nil);
   FMsg := TRALMailMessage.Create;
-  FUIDs := TStringList.Create;
   try
+    // 1. the store: one folder per user; it keeps everything between runs
     GStore.Folder := StringRAL(IncludeTrailingPathDelimiter(GetCurrentDir) + 'mailboxes');
 
-    FSMTP.Port := 2525;
+    // 2. SMTP in: mail for @example.com goes into the store (OnMessage)
+    FSMTP.Port := EnvPort('RAL_SMTP_PORT', 2525);
     FSMTP.SubmissionPort := 0;
     FSMTP.TLSPort := 0;
     FSMTP.HostName := 'mx.example.com';
@@ -99,68 +86,32 @@ begin
     FSMTP.OnMessage := FDemo.Message;
     FSMTP.Active := True;
 
-    FIMAPServer.Port := 1143;
-    FIMAPServer.TLSPort := 0;
-    FIMAPServer.Store := GStore;
-    FIMAPServer.Users.Add('ana=secret');
-    // only for this demo without TLS: PLAIN/LOGIN in clear
-    FIMAPServer.AllowPlainAuthWithoutTLS := True;
-    FIMAPServer.Active := True;
-    Log('SMTP on 2525, IMAP on 1143; mailboxes in ' + string(GStore.Folder));
+    // 3. IMAP out: the same store, the user ana with the password "secret" (user
+    // names are case-sensitive). Without TLS, PLAIN/LOGIN in clear need
+    // AllowPlainAuthWithoutTLS, which is only for this local test
+    FIMAP.Port := EnvPort('RAL_IMAP_PORT', 1143);
+    FIMAP.TLSPort := 0;
+    FIMAP.Store := GStore;
+    FIMAP.Users.Add('ana=secret');
+    FIMAP.AllowPlainAuthWithoutTLS := True;
+    FIMAP.Active := True;
 
-    FSender.Host := '127.0.0.1';
-    FSender.Port := 2525;
-    FSender.Security := msNone;
+    // 4. a first message in the inbox of ana, as if it had arrived by SMTP
     FMsg.From.Add('bob@elsewhere.org', 'Bob');
     FMsg.Recipients.Add('ana@example.com', 'Ana');
-    for FInt := 1 to 2 do
-    begin
-      FMsg.Subject := StringRAL('Hello ' + IntToStr(FInt));
-      FMsg.Text := StringRAL('Message number ' + IntToStr(FInt) + '.');
-      FMsg.MessageID := '';
-      FSender.Send(FMsg);
-    end;
-
-    // ana reads her mailbox
-    FReader.Host := '127.0.0.1';
-    FReader.Port := 1143;
-    FReader.Security := msNone;
-    FReader.UserName := 'ana';
-    FReader.Password := 'secret';
-    FReader.Select('INBOX');
-    Log(Format('imap: INBOX has %d message(s)', [FReader.Exists]));
-    FReader.Search('ALL', FUIDs);
-    for FInt := 0 to FUIDs.Count - 1 do
-    begin
-      FMsg.Clear;
-      FReader.FetchMessage(StrToInt(FUIDs[FInt]), FMsg);
-      Log(Format('imap: UID %s "%s" from %s: %s', [FUIDs[FInt], string(FMsg.Subject),
-        string(FMsg.From[0].Address), Trim(string(FMsg.Text))]));
-    end;
-    // mark the first one read and move the second to an Archive mailbox
-    if FUIDs.Count >= 2 then
-    begin
-      FReader.SetFlags([StrToInt(FUIDs[0])], '\Seen');
-      // the store keeps everything between runs: Archive exists from the second run on
-      try
-        FReader.CreateMailbox('Archive');
-      except
-        on E: ERALIMAPError do
-          Log('imap: ' + E.Message);
-      end;
-      FReader.Move([StrToInt(FUIDs[1])], 'Archive');
-      Log(Format('imap: moved UID %s to Archive; INBOX now has %d', [FUIDs[1], FReader.Exists]));
-    end;
-    FReader.Disconnect;
+    FMsg.Subject := 'Welcome';
+    FMsg.Text := 'Hello Ana, your mailbox is working.';
+    GStore.Deliver('ana', FMsg.AsText);
+    WriteLn('SMTP on port ', FSMTP.Port, ', IMAP on port ', FIMAP.Port,
+      ', user ana / password secret, mailboxes in ', string(GStore.Folder), '. Ctrl+C stops it.');
+    Flush(Output);
+    while True do
+      Sleep(200);
   finally
-    FUIDs.Free;
     FMsg.Free;
-    FReader.Free;
-    FSender.Free;
-    FIMAPServer.Free;
+    FIMAP.Free;
     FSMTP.Free;
     GStore.Free;
     FDemo.Free;
-    GLock.Free;
   end;
 end.
