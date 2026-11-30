@@ -1,0 +1,2 @@
+# mensagens de e-mail assinadas (DKIM): os bytes, CRLF inclusive, ficam como estão
+*.eml -text
