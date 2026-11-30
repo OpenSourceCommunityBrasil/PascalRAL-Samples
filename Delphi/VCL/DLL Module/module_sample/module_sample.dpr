@@ -1,83 +1,78 @@
 library module_sample;
 
-{ Important note about DLL memory management: ShareMem must be the
-  first unit in your library's USES clause AND your project's (select
-  Project-View Source) USES clause if your DLL exports any procedures or
-  functions that pass strings as parameters or function results. This
-  applies to all strings passed to and from your DLL--even those that
-  are nested in records and classes. ShareMem is the interface unit to
-  the BORLNDMM.DLL shared memory manager, which must be deployed along
-  with your DLL. To avoid using BORLNDMM.DLL, pass string information
-  using PChar or ShortString parameters. }
+// A module in a library (DLL). The host program (server_bridge) loads this file
+// and hands it its server; the module adds its routes to that server. The host
+// and the module are built apart, so only a contract crosses between them: the
+// three exported functions below. The basics of a server are in ConsoleApplication.
+//
+// Build the host and the library with the runtime package PascalRAL, so both
+// share one copy of the RAL classes (and, on Delphi, one memory manager).
+
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ENDIF}
 
 uses
-  System.SysUtils,
-  System.Classes,
-  VCL.Dialogs,
-  RALServer,
-  RALRequest,
-  RALResponse;
-
-{$R *.res}
+  // the host and the library must share one memory manager: on Delphi the
+  // runtime packages do it; on FPC cmem, first in the uses of both
+  {$IFDEF FPC}cmem,{$ENDIF}
+  {$IFDEF UNIX}cthreads,{$ENDIF}
+  Classes, SysUtils,
+  RALConsts, RALMIMETypes, RALServer, RALRequest, RALResponse;
 
 type
-  TModuleTeste = class(TRALModuleRoutes)
-  private
-    constructor Create(AOwner: TComponent); override;
+  // 1. the module: a group of routes that lives apart from the server
+  TModuleTest = class(TRALModuleRoutes)
   protected
-    procedure ping(ARequest : TRALRequest; AResponse : TRALResponse);
+    procedure Ping(ARequest: TRALRequest; AResponse: TRALResponse);
+  public
+    constructor Create(AOwner: TComponent); override;
   end;
 
 var
-  ral_module : TModuleTeste;
+  gModule: TModuleTest;
 
-function start_module(server : TRALServer): boolean; stdcall; export;
+constructor TModuleTest.Create(AOwner: TComponent);
 begin
-  if ral_module = nil then
-    ral_module := TModuleTeste.Create(nil);
-
-  ral_module.Server := server;
+  inherited Create(AOwner);
+  CreateRoute('ping', Ping);
 end;
 
-function desc_module: string; stdcall; export;
+procedure TModuleTest.Ping(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
-  Result := 'Teste de Modulo';
+  AResponse.Answer(HTTP_OK, 'pong from the DLL', rctTEXTPLAIN);
 end;
 
-procedure config_module; stdcall; export;
+// 2. the contract: the host calls these three by name. The server crosses as
+//    an object; the description crosses as a PAnsiChar, so no string (and no
+//    memory manager) is shared.
+function start_module(AServer: TRALServer): Boolean; cdecl;
 begin
-  ShowMessage('Sem configurações');
+  if gModule = nil then
+    gModule := TModuleTest.Create(nil);
+  // linking the module to the server is what makes its routes answer
+  gModule.Server := AServer;
+  Result := True;
 end;
 
-procedure stop_module; stdcall; export;
+function desc_module: PAnsiChar; cdecl;
 begin
-  if ral_module = nil then
+  Result := 'Test module';
+end;
+
+procedure stop_module; cdecl;
+begin
+  if gModule = nil then
     Exit;
-
-  ral_module.Server := nil;
-  FreeAndNil(ral_module);
+  gModule.Server := nil;
+  FreeAndNil(gModule);
 end;
 
 exports
-  start_module index 1,
-  desc_module index 2,
-  config_module index 3,
-  stop_module index 4;
-
-{ TModuleTeste }
-
-constructor TModuleTeste.Create(AOwner: TComponent);
-begin
-  inherited;
-  CreateRoute('/ping', ping);
-end;
-
-procedure TModuleTeste.ping(ARequest: TRALRequest; AResponse: TRALResponse);
-begin
-  AResponse.Answer(200, 'pong', 'text/plain');
-  AResponse.ContentDispositionInline := True;
-end;
+  start_module,
+  desc_module,
+  stop_module;
 
 begin
-  ral_module := nil;
+  gModule := nil;
 end.

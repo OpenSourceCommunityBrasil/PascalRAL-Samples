@@ -1,52 +1,51 @@
 program cgi_ral;
 
-{$APPTYPE CONSOLE}
+// CGI: the web server (IIS, Apache) starts this program once per request and
+// talks to it through environment variables and stdin/stdout, so the program
+// must write nothing else to the console. The basics of a server are in the
+// ConsoleApplication example.
 
-{$R *.res}
+{$APPTYPE CONSOLE}
 
 uses
   System.SysUtils,
-  RALCGIServer,
-  RALRequest,
-  RALResponse;
+  RALConsts, RALMIMETypes, RALRequest, RALResponse,
+  // 1. the engine: the CGI server
+  RALCGIServer;
 
 type
-
-  { TMyApp }
-
-  TMyApp = class(TObject)
-  public
-    FMyCGI : TRALCGIServer;
+  TMyApp = class
+  private
+    FServer: TRALCGIServer;
+    procedure Test(ARequest: TRALRequest; AResponse: TRALResponse);
   public
     constructor Create;
     destructor Destroy; override;
-
-    procedure teste(ARequest: TRALRequest; AResponse: TRALResponse);
   end;
-
-{ TMyApp }
 
 constructor TMyApp.Create;
 begin
-  FMyCGI := TRALCGIServer.Create(nil);
-  FMyCGI.CreateRoute('/teste', teste);
-  FMyCGI.Start;
+  FServer := TRALCGIServer.Create(nil);
+  // 2. a route links a path to a handler, as in any server
+  FServer.CreateRoute('teste', Test);
+  // 3. Start answers the request this process was started for and returns;
+  //    there is no port to listen on
+  FServer.Start;
 end;
 
 destructor TMyApp.Destroy;
 begin
-  FMyCGI.Free;
+  FServer.Free;
   inherited Destroy;
 end;
 
-procedure TMyApp.teste(ARequest: TRALRequest; AResponse: TRALResponse);
+procedure TMyApp.Test(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
-  AResponse.Answer(200, 'teste');
+  AResponse.Answer(HTTP_OK, 'RAL CGI Tester Delphi', rctTEXTPLAIN);
 end;
 
 var
-  vApp : TMyApp;
-
+  vApp: TMyApp;
 begin
   vApp := TMyApp.Create;
   vApp.Free;

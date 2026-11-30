@@ -1,77 +1,78 @@
 library module_sample;
 
-{$mode objfpc}{$H+}
+// A module in a library (DLL). The host program (server_bridge) loads this file
+// and hands it its server; the module adds its routes to that server. The host
+// and the module are built apart, so only a contract crosses between them: the
+// three exported functions below. The basics of a server are in ConsoleApplication.
+//
+// Build the host and the library with the runtime package PascalRAL, so both
+// share one copy of the RAL classes (and, on Delphi, one memory manager).
+
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ENDIF}
 
 uses
-  Classes,
-  SysUtils,
-  pascalral,
-  Dialogs,
-  Interfaces,
-  RALServer,
-  RALRequest,
-  RALResponse
-  { you can add units after this };
+  // the host and the library must share one memory manager: on Delphi the
+  // runtime packages do it; on FPC cmem, first in the uses of both
+  {$IFDEF FPC}cmem,{$ENDIF}
+  {$IFDEF UNIX}cthreads,{$ENDIF}
+  Classes, SysUtils,
+  RALConsts, RALMIMETypes, RALServer, RALRequest, RALResponse;
 
 type
-  TModuleTeste = class(TRALModuleRoutes)
+  // 1. the module: a group of routes that lives apart from the server
+  TModuleTest = class(TRALModuleRoutes)
+  protected
+    procedure Ping(ARequest: TRALRequest; AResponse: TRALResponse);
   public
     constructor Create(AOwner: TComponent); override;
-  protected
-    procedure ping(ARequest : TRALRequest; AResponse : TRALResponse);
   end;
 
 var
-  ral_module : TModuleTeste;
+  gModule: TModuleTest;
 
-function start_module(server : TRALServer): boolean; cdecl; export;
+constructor TModuleTest.Create(AOwner: TComponent);
 begin
-  if ral_module = nil then
-    ral_module := TModuleTeste.Create(nil);
+  inherited Create(AOwner);
+  CreateRoute('ping', Ping);
+end;
 
-  ral_module.Server := server;
+procedure TModuleTest.Ping(ARequest: TRALRequest; AResponse: TRALResponse);
+begin
+  AResponse.Answer(HTTP_OK, 'pong from the DLL', rctTEXTPLAIN);
+end;
+
+// 2. the contract: the host calls these three by name. The server crosses as
+//    an object; the description crosses as a PAnsiChar, so no string (and no
+//    memory manager) is shared.
+function start_module(AServer: TRALServer): Boolean; cdecl;
+begin
+  if gModule = nil then
+    gModule := TModuleTest.Create(nil);
+  // linking the module to the server is what makes its routes answer
+  gModule.Server := AServer;
   Result := True;
 end;
 
-function desc_module: string; cdecl; export;
+function desc_module: PAnsiChar; cdecl;
 begin
-  Result := 'Teste de Modulo';
+  Result := 'Test module';
 end;
 
-procedure config_module; cdecl; export;
+procedure stop_module; cdecl;
 begin
-  ShowMessage('Sem configurações');
-end;
-
-procedure stop_module; cdecl; export;
-begin
-  if ral_module = nil then
+  if gModule = nil then
     Exit;
-
-  ral_module.Server := nil;
-  FreeAndNil(ral_module);
+  gModule.Server := nil;
+  FreeAndNil(gModule);
 end;
 
 exports
   start_module,
   desc_module,
-  config_module,
   stop_module;
 
-{ TModuleTeste }
-
-constructor TModuleTeste.Create(AOwner: TComponent);
 begin
-  inherited;
-  CreateRoute('/ping', @ping);
-end;
-
-procedure TModuleTeste.ping(ARequest: TRALRequest; AResponse: TRALResponse);
-begin
-  AResponse.Answer(200, 'pong', 'text/plain');
-  AResponse.ContentDispositionInline := True;
-end;
-
-begin
-  ral_module := nil;
+  gModule := nil;
 end.

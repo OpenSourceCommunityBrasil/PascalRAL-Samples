@@ -1,19 +1,12 @@
 program RALGatewayExample;
 
-// SCGI and uwsgi applications: nginx talks to the first on port 4000 and to the
-// second on port 3031, a connection per request. The same routes on both.
+// SCGI and uwsgi: two more ways for nginx to hand requests to this program,
+// one connection per request. The same routes on both; only the engine and the
+// port change. The basics of a server are in ConsoleApplication.
+//
 // nginx:
-//   location /scgi/ {
-//     include scgi_params;
-//     scgi_pass 127.0.0.1:4000;
-//     scgi_buffering off;
-//   }
-//   location /uwsgi/ {
-//     include uwsgi_params;
-//     uwsgi_pass 127.0.0.1:3031;
-//     uwsgi_buffering off;
-//   }
-// then http://localhost/scgi/ping and http://localhost/uwsgi/ping
+//   location /scgi/  { include scgi_params;  scgi_pass 127.0.0.1:4000;  scgi_buffering off; }
+//   location /uwsgi/ { include uwsgi_params; uwsgi_pass 127.0.0.1:3031; uwsgi_buffering off; }
 
 {$IFDEF FPC}
   {$MODE DELPHI}{$H+}
@@ -22,23 +15,25 @@ program RALGatewayExample;
 {$ENDIF}
 
 uses
+  {$IFDEF UNIX}cthreads,{$ENDIF}
   Classes, SysUtils,
-  RALTypes, RALConsts, RALMIMETypes, RALServer, RALRequest, RALResponse,
+  RALConsts, RALMIMETypes, RALServer, RALRequest, RALResponse,
+  // 1. one unit per protocol (packages SCGIRAL and UwsgiRAL)
   RALSCGIServer, RALUwsgiServer;
 
 type
   TApp = class
     procedure Ping(ARequest: TRALRequest; AResponse: TRALResponse);
-    procedure Relogio(ARequest: TRALRequest; AResponse: TRALResponse);
+    procedure Clock(ARequest: TRALRequest; AResponse: TRALResponse);
   end;
 
 procedure TApp.Ping(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
-  AResponse.Answer(HTTP_OK, 'pong de ' + ARequest.ClientInfo.IP, rctTEXTPLAIN);
+  AResponse.Answer(HTTP_OK, 'pong from ' + ARequest.ClientInfo.IP, rctTEXTPLAIN);
 end;
 
-{ a live stream: nginx sends each line as it comes (scgi_buffering off) }
-procedure TApp.Relogio(ARequest: TRALRequest; AResponse: TRALResponse);
+// a live stream: with scgi_buffering off nginx sends each event as it comes
+procedure TApp.Clock(ARequest: TRALRequest; AResponse: TRALResponse);
 var
   vInt: Integer;
 begin
@@ -58,20 +53,24 @@ begin
   vUwsgi := TRALUwsgiServer.Create(nil);
   vApp := TApp.Create;
   try
-    // nginx passes the whole path: /scgi/ping reaches the route ping
-    vScgi.PathBase := '/scgi';
+    // 2. each engine has its port; both listen on 127.0.0.1 and accept only
+    //    loopback peers (a web server elsewhere goes in AllowedPeers)
     vScgi.Port := 4000;
-    vScgi.CreateRoute('ping', vApp.Ping);
-    vScgi.CreateRoute('relogio', vApp.Relogio);
-    vUwsgi.PathBase := '/uwsgi';
     vUwsgi.Port := 3031;
+    // 3. nginx passes the whole path: PathBase takes the prefix off, so
+    //    /scgi/ping reaches the route 'ping'
+    vScgi.PathBase := '/scgi';
+    vUwsgi.PathBase := '/uwsgi';
+    vScgi.CreateRoute('ping', vApp.Ping);
+    vScgi.CreateRoute('relogio', vApp.Clock);
     vUwsgi.CreateRoute('ping', vApp.Ping);
-    vUwsgi.CreateRoute('relogio', vApp.Relogio);
+    vUwsgi.CreateRoute('relogio', vApp.Clock);
+    // 4. start
     vScgi.Active := True;
     vUwsgi.Active := True;
-    WriteLn('SCGI na porta 4000 (nginx: scgi_pass 127.0.0.1:4000)');
-    WriteLn('uwsgi na porta 3031 (nginx: uwsgi_pass 127.0.0.1:3031)');
-    WriteLn('Enter para terminar...');
+    WriteLn('SCGI on port ', vScgi.Port, ' (nginx: scgi_pass 127.0.0.1:4000)');
+    WriteLn('uwsgi on port ', vUwsgi.Port, ' (nginx: uwsgi_pass 127.0.0.1:3031)');
+    WriteLn('press ENTER to end application...');
     ReadLn;
     vScgi.Shutdown(10000);
     vUwsgi.Shutdown(10000);
