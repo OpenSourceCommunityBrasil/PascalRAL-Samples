@@ -27,30 +27,10 @@ const
   Formats: array[0..4] of TRALStorageFormat = (rsfJSON, rsfBIN, rsfCSV, rsfBSON, rsfXML);
   FormatNames: array[0..4] of string = ('JSON', 'BIN', 'CSV', 'BSON', 'XML');
 
-{$IFDEF FPC}
-type
-  { A TBufDataset a storage can open: given only field definitions, as a storage
-    loads it, it makes the dataset on its own (what the RAL memtables do too). }
-  TMemDataSet = class(TBufDataset)
-  protected
-    procedure InternalOpen; override;
-  end;
-
-procedure TMemDataSet.InternalOpen;
-begin
-  if (Fields.Count = 0) and (FieldDefs.Count > 0) then
-  begin
-    CreateDataset; // opens the dataset: this very method runs again, now with fields
-    Exit;
-  end;
-  inherited InternalOpen;
-end;
-{$ENDIF}
-
 function NewDataSet: TDataSet;
 begin
   {$IFDEF FPC}
-  Result := TMemDataSet.Create(nil);
+  Result := TBufDataset.Create(nil);
   {$ELSE}
   Result := TFDMemTable.Create(nil);
   {$ENDIF}
@@ -66,7 +46,7 @@ begin
   ADataSet.FieldDefs.Add('active', ftBoolean);
   ADataSet.FieldDefs.Add('created', ftDateTime);
   {$IFDEF FPC}
-  TMemDataSet(ADataSet).CreateDataset;
+  TBufDataset(ADataSet).CreateDataset;
   {$ELSE}
   TFDMemTable(ADataSet).CreateDataSet;
   {$ENDIF}

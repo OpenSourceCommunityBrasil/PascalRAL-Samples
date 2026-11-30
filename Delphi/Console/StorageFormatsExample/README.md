@@ -8,7 +8,7 @@ O mesmo **dataset** (uma tabela de registros em memória, o `TDataSet` do Delphi
 2. Grave o dataset com `Link.SaveToStream(Dataset)`: são os mesmos bytes que o DBWare manda pela rede.
 3. Leia-os de volta num dataset vazio com `Link.LoadFromStream(Dataset, Stream)`: os campos nascem junto com os dados.
 
-No Lazarus, o `TBufDataset` puro não abre sem `CreateDataset`, e o storage só lhe dá as definições dos campos; por isso o exemplo traz o `TMemDataSet`, uma subclasse de oito linhas que faz o `CreateDataset` sozinha (é o que os memtables do RAL já fazem).
+No Lazarus o dataset é um `TBufDataset` puro: o storage o cria com `CreateDataset` ao carregar.
 
 ## Como rodar
 
