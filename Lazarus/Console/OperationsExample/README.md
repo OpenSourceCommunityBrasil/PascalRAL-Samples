@@ -1,24 +1,28 @@
-# RALOperationsExample
+# OperationsExample
 
-Um servidor RAL 2.0 pronto para producao (`Operacao.Exemplo.pas`):
+O `TRALHealthPlugin` dá ao servidor duas rotas para quem o vigia: `/health/live` (o processo está de pé; o orquestrador, como Kubernetes ou Docker, decide se reinicia) e `/health/ready` (roda as verificações: 200 se todas passam, 503 se uma falha; o balanceador decide se manda pedidos). É o primeiro que um servidor em produção precisa. O servidor roda na memória (motor InProc), sem abrir porta.
 
-- `TRALLogPlugin`: uma linha por pedido no console (formato combined);
-- `ErrorFormat := efProblemJSON`: os erros saem no JSON da RFC 9457; o
-  `ExceptionMap` transforma `EValidacao` em 422 (`/validar`);
-- `TRALRateLimitPlugin`: 30 pedidos por minuto por IP, e `/instavel` so 5 a cada
-  10 segundos (429 com `Retry-After`);
-- `TRALResponseCachePlugin`: `/produtos` fica 15 segundos no cache
-  (`X-Cache: HIT`, `Age`); toda resposta GET ganha `ETag` e responde 304 a
-  `If-None-Match`;
-- `TRALHealthPlugin`: `/health/live` e `/health/ready` (com uma verificacao);
-- `TRALMetricsPlugin`: `/metrics` para o Prometheus;
-- `TRALTracePlugin`: `traceparent` e `traceresponse`;
-- `/chamar`: um `TRALClient` com `Retry.MaxAttempts := 3` chama `/instavel`, que
-  falha duas vezes a cada tres.
+## Passo a passo
 
-Pacotes: `PascalRAL`, `fpHTTPRAL`, `RALPluginObservabilityPackage`,
-`RALPluginTrafficPackage` e `RALPluginCachePackage`.
+1. O plugin recebe uma verificação (`Checks.AddCheck`), um método que diz `AHealthy` e, se falhou, o motivo em `AOutput`. `/health/live` não precisa de nenhuma.
+2. Com tudo funcionando, as duas rotas respondem 200.
+3. A verificação passa a falhar: `/health/ready` vira 503 e mostra o motivo; `/health/live` continua 200.
 
-Teste o 304 com: `curl -i -H 'If-None-Match: "<o ETag da primeira resposta>"' http://localhost:8000/produtos`.
+## Como rodar
 
-Guia: [Operacao](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao).
+Delphi: pacotes `PascalRAL`, `InProcRAL`, `RALPluginObservabilityPackage`; abra `RALOperationsExample.dproj` e execute.
+Lazarus: pacotes `inprocral`, `ralpluginobservabilitypackage`; abra `raloperationsexample.lpi` e execute (ou `lazbuild raloperationsexample.lpi`).
+Não abre porta nem precisa de rede.
+
+## O que aparece na tela
+
+```
+health/live -> 200  {"status":"pass"}
+health/ready -> 200  {"status":"pass","checks":{"database":[{"status":"pass"}]}}
+health/live -> 200  {"status":"pass"}
+health/ready -> 503  {"status":"fail","checks":{"database":[{"status":"fail","output":"database is down"}]}}
+```
+
+## Depois
+
+Os outros recursos de operação têm um exemplo cada: [LogExample](../LogExample), [ProblemJsonExample](../ProblemJsonExample), [RateLimitExample](../RateLimitExample), [ResponseCacheExample](../ResponseCacheExample), [MetricsExample](../MetricsExample), [TraceExample](../TraceExample) e [ClientRetryExample](../ClientRetryExample). Guia: [Operação](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao).

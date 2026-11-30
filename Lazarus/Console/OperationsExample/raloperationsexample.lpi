@@ -26,7 +26,7 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="fphttpral"/>
+        <PackageName Value="inprocral"/>
       </Item>
       <Item>
         <PackageName Value="PascalRAL"/>
@@ -34,20 +34,10 @@
       <Item>
         <PackageName Value="RALPluginObservabilityPackage"/>
       </Item>
-      <Item>
-        <PackageName Value="RALPluginTrafficPackage"/>
-      </Item>
-      <Item>
-        <PackageName Value="RALPluginCachePackage"/>
-      </Item>
     </RequiredPackages>
     <Units>
       <Unit>
         <Filename Value="raloperationsexample.lpr"/>
-        <IsPartOfProject Value="True"/>
-      </Unit>
-      <Unit>
-        <Filename Value="Operacao.Exemplo.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>
