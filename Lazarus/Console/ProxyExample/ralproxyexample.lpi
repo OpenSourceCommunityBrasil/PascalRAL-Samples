@@ -32,19 +32,12 @@
         <PackageName Value="PascalRAL"/>
       </Item>
       <Item>
-        <PackageName Value="RALPluginForwardedPackage"/>
-      </Item>
-      <Item>
         <PackageName Value="RALModuleProxyPackage"/>
       </Item>
     </RequiredPackages>
     <Units>
       <Unit>
         <Filename Value="ralproxyexample.lpr"/>
-        <IsPartOfProject Value="True"/>
-      </Unit>
-      <Unit>
-        <Filename Value="Proxy.Exemplo.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>

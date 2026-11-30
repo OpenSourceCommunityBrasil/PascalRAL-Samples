@@ -1,6 +1,6 @@
 ﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <PropertyGroup>
-        <ProjectGuid>{E33B365D-0426-4B55-8573-C58D34B1586E}</ProjectGuid>
+        <ProjectGuid>{012FB9E2-62EC-4DBE-A43C-5F05A6489BA5}</ProjectGuid>
         <ProjectVersion>20.3</ProjectVersion>
         <FrameworkType>None</FrameworkType>
         <Base>True</Base>
@@ -8,8 +8,8 @@
         <Platform Condition="'$(Platform)'==''">Win64</Platform>
         <TargetedPlatforms>130</TargetedPlatforms>
         <AppType>Console</AppType>
-        <MainSource>RALServicesEventsExample.dpr</MainSource>
-        <ProjectName Condition="'$(ProjectName)'==''">RALServicesEventsExample</ProjectName>
+        <MainSource>RALAnonRoutesExample.dpr</MainSource>
+        <ProjectName Condition="'$(ProjectName)'==''">RALAnonRoutesExample</ProjectName>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
         <Base>true</Base>
@@ -84,7 +84,7 @@
         <DCC_F>false</DCC_F>
         <DCC_K>false</DCC_K>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
-        <SanitizedProjectName>RALServicesEventsExample</SanitizedProjectName>
+        <SanitizedProjectName>RALAnonRoutesExample</SanitizedProjectName>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Android)'!=''">
         <DCC_UsePackage>SynopseRAL;IndyRAL;FireDACIBDriver;fmx;DbxCommonDriver;bindengine;IndyIPCommon;emsclient;IndyProtocols;dbxcds;FmxTeeUI;RALDBFireDACDAOPackage;SaguiRAL;RALStorageBSONPackage;FireDACSqliteDriver;DbxClientDriver;soapmidas;RALDBFireDACPackage;dbexpress;inet;FireDACDBXDriver;CustomIPTransport;ZCore;ZParseSql;NetHttpRAL;IndySystem;RALCompressBrotliPackage;FireDACCommon;emsserverresource;ZComponent;bindcompdbx;rtl;DBXSqliteDriver;RALDBPackage;DataSnapFireDAC;FireDAC;xmlrtl;dsnap;DataSnapNativeClient;emshosting;FireDACCommonDriver;IndyIPClient;emsedge;bindcompfmx;RALCompressZStdPackage;fmxFireDAC;DataSnapCommon;fmxase;dbrtl;DBXInterBaseDriver;bindcomp;inetstn;IndyCore;RESTBackendComponents;ZPlain;RESTComponents;IndyIPServer;dsnapxml;DataSnapClient;DataSnapProviderClient;RALDBZeosPackage;PascalRALDsgn;emsclientfiredac;FireDACDSDriver;tethering;ZDbc;CloudService;FMXTee;soaprtl;soapserver;PascalRAL;$(DCC_UsePackage)</DCC_UsePackage>
@@ -226,7 +226,7 @@
         <BorlandProject>
             <Delphi.Personality>
                 <Source>
-                    <Source Name="MainSource">RALServicesEventsExample.dpr</Source>
+                    <Source Name="MainSource">RALAnonRoutesExample.dpr</Source>
                 </Source>
             </Delphi.Personality>
             <Deployment Version="5">
@@ -245,9 +245,9 @@
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>
-                <DeployFile LocalName="Win32\Debug\RALServicesEventsExample.exe" Configuration="Debug" Class="ProjectOutput">
+                <DeployFile LocalName="Win32\Debug\RALAnonRoutesExample.exe" Configuration="Debug" Class="ProjectOutput">
                     <Platform Name="Win32">
-                        <RemoteName>RALServicesEventsExample.exe</RemoteName>
+                        <RemoteName>RALAnonRoutesExample.exe</RemoteName>
                         <Overwrite>true</Overwrite>
                     </Platform>
                 </DeployFile>

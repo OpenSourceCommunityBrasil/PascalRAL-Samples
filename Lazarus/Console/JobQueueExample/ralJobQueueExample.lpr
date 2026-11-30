@@ -1,4 +1,4 @@
-﻿program ralJobQueueExample;
+program ralJobQueueExample;
 
 {$APPTYPE CONSOLE}
 {$IFDEF FPC}
@@ -10,180 +10,141 @@ uses
   SysUtils, Classes, SyncObjs,
   RALJobStore, RALJobQueue;
 
-// Fila de jobs persistente (TRALJobQueue). Cada job vira um arquivo na pasta
-// "jobs"; se o processo cair ou for encerrado, basta criar a fila de novo sobre
-// a mesma pasta e os jobs pendentes (e as tentativas ja feitas) continuam la.
+// A persistent job queue with PascalRAL (package RALHostingJobQueuePackage): each job is a
+// file in the "jobs" folder, so if the process dies the jobs still waiting (and the attempts
+// already made) are there when a queue is created again on the same folder. Delivery is at
+// least once: a handler that must not repeat checks AJob.Id. The program leaves when the
+// queue is empty.
 
 type
-  TExemplo = class
+  TDemo = class
   private
-    FFila: TRALJobQueue;
+    FQueue: TRALJobQueue;
     FLock: TCriticalSection;
-    // Os eventos rodam nas threads de trabalho: toda saida passa por aqui.
-    procedure Log(const ATexto: string);
+    // the events run on the worker threads: all output goes through here
+    procedure Log(const AText: string);
     procedure Email(Sender: TObject; AJob: TRALJob);
-    procedure Instavel(Sender: TObject; AJob: TRALJob);
-    procedure Limite(Sender: TObject; AJob: TRALJob);
-    procedure Permanente(Sender: TObject; AJob: TRALJob);
-    procedure Feito(Sender: TObject; AJob: TRALJob);
-    procedure Falhou(Sender: TObject; AJob: TRALJob; AWillRetry: Boolean);
-    procedure Morto(Sender: TObject; AJob: TRALJob);
+    procedure Unstable(Sender: TObject; AJob: TRALJob);
+    procedure Permanent(Sender: TObject; AJob: TRALJob);
+    procedure Done(Sender: TObject; AJob: TRALJob);
+    procedure Failed(Sender: TObject; AJob: TRALJob; AWillRetry: Boolean);
+    procedure Dead(Sender: TObject; AJob: TRALJob);
   public
     constructor Create;
     destructor Destroy; override;
-    procedure Executar;
+    procedure Run;
   end;
 
-constructor TExemplo.Create;
+constructor TDemo.Create;
 begin
   inherited Create;
   FLock := TCriticalSection.Create;
-  FFila := TRALJobQueue.Create(nil);
-  FFila.Folder := ExtractFilePath(ParamStr(0)) + 'jobs';
-  FFila.Workers := 2;
-  FFila.MaxAttempts := 4;
-  FFila.RetryDelay := 500;
-  FFila.PollInterval := 200;
-  FFila.Handlers.AddHandler('email', Email);
-  FFila.Handlers.AddHandler('instavel', Instavel);
-  FFila.Handlers.AddHandler('limite', Limite);
-  FFila.Handlers.AddHandler('permanente', Permanente);
-  FFila.OnJobDone := Feito;
-  FFila.OnJobFailed := Falhou;
-  FFila.OnJobDead := Morto;
+  FQueue := TRALJobQueue.Create(nil);
+  // 1. where the jobs live, how many workers, how many attempts and the wait between them
+  FQueue.Folder := ExtractFilePath(ParamStr(0)) + 'jobs';
+  FQueue.Workers := 2;
+  FQueue.MaxAttempts := 4;
+  FQueue.RetryDelay := 500;
+  FQueue.PollInterval := 200;
+  // 2. a handler per kind of job
+  FQueue.Handlers.AddHandler('email', Email);
+  FQueue.Handlers.AddHandler('unstable', Unstable);
+  FQueue.Handlers.AddHandler('permanent', Permanent);
+  // 3. events: a job finished, an attempt failed, a job gave up
+  FQueue.OnJobDone := Done;
+  FQueue.OnJobFailed := Failed;
+  FQueue.OnJobDead := Dead;
 end;
 
-destructor TExemplo.Destroy;
+destructor TDemo.Destroy;
 begin
-  FFila.Free;
+  FQueue.Free;
   FLock.Free;
   inherited Destroy;
 end;
 
-procedure TExemplo.Log(const ATexto: string);
+procedure TDemo.Log(const AText: string);
 begin
   FLock.Enter;
   try
-    WriteLn(ATexto);
+    WriteLn(AText);
     Flush(Output);
   finally
     FLock.Leave;
   end;
 end;
 
-procedure TExemplo.Email(Sender: TObject; AJob: TRALJob);
+procedure TDemo.Email(Sender: TObject; AJob: TRALJob);
 begin
-  Log('[email] enviando para ' + string(AJob.Payload));
+  Log('[email] sending to ' + string(AJob.Payload));
 end;
 
-procedure TExemplo.Instavel(Sender: TObject; AJob: TRALJob);
+procedure TDemo.Unstable(Sender: TObject; AJob: TRALJob);
 begin
-  // Falha nas tentativas 1 e 2 (a excecao agenda a nova tentativa) e passa na 3.
-  Log('[instavel] tentativa ' + IntToStr(AJob.Attempts));
+  // an exception fails the attempt and schedules the next: attempts 1 and 2 fail, 3 passes
+  Log('[unstable] attempt ' + IntToStr(AJob.Attempts));
   if AJob.Attempts < 3 then
-    raise Exception.Create('servidor indisponivel');
+    raise Exception.Create('server unavailable');
 end;
 
-procedure TExemplo.Limite(Sender: TObject; AJob: TRALJob);
+procedure TDemo.Permanent(Sender: TObject; AJob: TRALJob);
 begin
-  // O destino pediu para esperar: reagenda em 1 s sem tratar como erro comum.
-  Log('[limite] tentativa ' + IntToStr(AJob.Attempts));
-  if AJob.Attempts = 1 then
-    AJob.RetryAfter(1000, '429');
+  // an error with no cure goes straight to the dead jobs, with no more attempts
+  Log('[permanent] attempt ' + IntToStr(AJob.Attempts));
+  AJob.GiveUp('550 no such mailbox');
 end;
 
-procedure TExemplo.Permanente(Sender: TObject; AJob: TRALJob);
+procedure TDemo.Done(Sender: TObject; AJob: TRALJob);
 begin
-  // Erro sem conserto: vai direto para os jobs mortos, sem novas tentativas.
-  Log('[permanente] tentativa ' + IntToStr(AJob.Attempts));
-  AJob.GiveUp('550 caixa inexistente');
+  Log('  -> done: ' + string(AJob.Name) + ' (attempts: ' + IntToStr(AJob.Attempts) + ')');
 end;
 
-procedure TExemplo.Feito(Sender: TObject; AJob: TRALJob);
+procedure TDemo.Failed(Sender: TObject; AJob: TRALJob; AWillRetry: Boolean);
 begin
-  Log('  -> concluido: ' + string(AJob.Name) + ' ' + string(AJob.Id) +
-    ' (tentativas: ' + IntToStr(AJob.Attempts) + ')');
+  Log('  -> failed: ' + string(AJob.Name) + ', will retry: ' + BoolToStr(AWillRetry, True) +
+    ', error "' + string(AJob.LastError) + '"');
 end;
 
-procedure TExemplo.Falhou(Sender: TObject; AJob: TRALJob; AWillRetry: Boolean);
+procedure TDemo.Dead(Sender: TObject; AJob: TRALJob);
+begin
+  Log('  -> dead: ' + string(AJob.Name));
+end;
+
+procedure TDemo.Run;
 var
-  vTexto: string;
+  vWait: Integer;
 begin
-  if AWillRetry then
-    vTexto := 'vai repetir'
-  else
-    vTexto := 'nao vai repetir';
-  Log('  -> falhou: ' + string(AJob.Name) + ' (' + vTexto + '), erro "' +
-    string(AJob.LastError) + '", proxima em ' +
-    IntToStr(AJob.Due - FFila.JobStore.Current) + ' ms');
-end;
+  // 4. Enqueue works with the queue stopped: the jobs wait on disk. The third
+  //    argument is a delay in ms; EnqueueAt takes a date and time
+  FQueue.Enqueue('email', 'ana@example.com');
+  FQueue.Enqueue('email', 'bia@example.com', 1500);
+  FQueue.EnqueueAt('email', 'caio@example.com', Now + 2 / 86400);
+  FQueue.Enqueue('unstable', '');
+  FQueue.Enqueue('permanent', '');
 
-procedure TExemplo.Morto(Sender: TObject; AJob: TRALJob);
-begin
-  Log('  -> morto: ' + string(AJob.Name) + ' ' + string(AJob.Id));
-end;
-
-procedure TExemplo.Executar;
-var
-  vIds: TStringList;
-  vJob: TRALJob;
-  vI, vEsperado: Integer;
-begin
-  // Enfileirar funciona com a fila parada: os jobs ficam esperando.
-  FFila.Enqueue('email', 'ana@exemplo.com');
-  FFila.Enqueue('email', 'bia@exemplo.com');
-  FFila.Enqueue('email', 'caio@exemplo.com');
-  FFila.Enqueue('instavel', '');
-  FFila.Enqueue('limite', '');
-  FFila.Enqueue('permanente', '');
-  FFila.Enqueue('email', 'atrasado-2s@exemplo.com', 2000);
-  FFila.EnqueueAt('email', 'agendado-3s@exemplo.com', Now + 3 / 86400);
-
-  Log('Iniciando a fila com 2 trabalhadores...');
-  FFila.Active := True;
-
-  // Espera esvaziar (prontos + em execucao) por no maximo 20 s.
-  vEsperado := 0;
-  while vEsperado < 200 do
+  // 5. Active starts the workers; wait until nothing is ready or running
+  FQueue.Active := True;
+  vWait := 0;
+  while (vWait < 200) and ((FQueue.Count(jsReady) + FQueue.Count(jsLeased) > 0) or
+    (FQueue.RunningCount > 0)) do
   begin
-    if (FFila.Count(jsReady) + FFila.Count(jsLeased) = 0) and
-       (FFila.RunningCount = 0) then
-      Break;
     Sleep(100);
-    Inc(vEsperado);
+    Inc(vWait);
   end;
 
-  FLock.Enter;
-  try
-    WriteLn('Fila vazia. Jobs mortos: ', FFila.Count(jsDead));
-    vIds := TStringList.Create;
-    vJob := TRALJob.Create;
-    try
-      FFila.List(jsDead, vIds);
-      for vI := 0 to vIds.Count - 1 do
-        if FFila.ReadJob(vIds[vI], vJob) then
-          WriteLn('  ', string(vJob.Name), ' ', vIds[vI], ': "',
-            string(vJob.LastError), '" apos ', vJob.Attempts, ' tentativa(s)');
-    finally
-      vJob.Free;
-      vIds.Free;
-    end;
-  finally
-    FLock.Leave;
-  end;
-
-  // Para reprocessar um morto seria Requeue(Id) / RequeueAll; aqui so limpamos.
-  FFila.PurgeDead;
-  FFila.Active := False;
+  // 6. the dead jobs stay for inspection (Requeue / RequeueAll try them again)
+  Log('queue empty; dead jobs: ' + IntToStr(FQueue.Count(jsDead)));
+  FQueue.PurgeDead;
+  FQueue.Active := False;
 end;
 
 var
-  Exemplo: TExemplo;
+  FDemo: TDemo;
 begin
-  Exemplo := TExemplo.Create;
+  FDemo := TDemo.Create;
   try
-    Exemplo.Executar;
+    FDemo.Run;
   finally
-    Exemplo.Free;
+    FDemo.Free;
   end;
 end.

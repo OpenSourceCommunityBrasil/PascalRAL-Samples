@@ -21,7 +21,7 @@
           <Version Value="11"/>
           <PathDelim Value="\"/>
           <Target>
-            <Filename Value="ralServicesEventsExample"/>
+            <Filename Value="ralSchedulerExample"/>
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
@@ -51,7 +51,7 @@
           <Version Value="11"/>
           <PathDelim Value="\"/>
           <Target>
-            <Filename Value="ralServicesEventsExample"/>
+            <Filename Value="ralSchedulerExample"/>
           </Target>
           <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
@@ -86,21 +86,15 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="PascalRAL"/>
+        <PackageName Value="pascalral"/>
       </Item>
       <Item>
-        <PackageName Value="inprocral"/>
-      </Item>
-      <Item>
-        <PackageName Value="RALHostingContainerPackage"/>
-      </Item>
-      <Item>
-        <PackageName Value="RALModuleEventBusPackage"/>
+        <PackageName Value="ralhostingpackage"/>
       </Item>
     </RequiredPackages>
     <Units>
       <Unit>
-        <Filename Value="ralServicesEventsExample.lpr"/>
+        <Filename Value="ralSchedulerExample.lpr"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>
@@ -109,7 +103,7 @@
     <Version Value="11"/>
     <PathDelim Value="\"/>
     <Target>
-      <Filename Value="ralServicesEventsExample"/>
+      <Filename Value="ralSchedulerExample"/>
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
