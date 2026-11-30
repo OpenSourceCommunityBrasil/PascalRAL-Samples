@@ -1,0 +1,19 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com; s=mail;
+ t=1790000000;
+ h=from:from:subject:subject:date:date:to:to:message-id:message-id:mime-version:mime-version:content-type:content-type;
+ bh=5bfXuPAiFeu6wq1XGqk8B4NEMyv4G3FPMiEW8jSBj9Y=;
+ b=AvVmhTJYN2tk/bBgOySnyTAPxoZuGrur2zrC/JTmf9aw260lqmcUKFY2afdlE64sHE07YzQu
+  imG9weCW7q5Of+dTouYLXKbOx5k6V1Evu6LJtcbHP+CUy4v1LaUQhE6q+pQ4jdQsuXszM/jG
+  1OrWqpWUDiksw4zD1JhMCwfl1ugrAWzxuK6QO77mLz3OKaQyX3fK8uhb0Ryuig8JuYqEVyXh
+  fqH9jKvL00p+V2GFX6d1AX4g9aF0LJrDnh7l0/MDRXkgqyNwR5jBzeaHRXxjiJS0iyyCN3rp
+  KTLjEPt26wPBNcuCohlnlkR0IUSbhspOIfVd0R7tTHY32xclOEbXLQ==
+From: Ana <ana@example.com>
+To: Bob <bob@example.net>
+Subject: Meeting notes
+Date: Mon, 21 Sep 2026 10:00:00 +0000
+Message-ID: <notes-1@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Bob, the notes of the meeting are in the shared folder.
+Ana
