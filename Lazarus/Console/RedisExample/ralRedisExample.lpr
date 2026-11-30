@@ -7,52 +7,15 @@ program ralRedisExample;
 
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
-  Classes, SysUtils, SyncObjs, Contnrs,
-  RALTypes, RALRedisClient, RALRedisSubscriber, RALRedisStore;
+  Classes, SysUtils, Contnrs,
+  RALTypes, RALRedisClient;
 
-// Redis and Valkey with PascalRAL (package RALStoreRedisPackage):
-//  - commands: strings with expiry, counters, hashes;
-//  - a pipeline of 1000 commands in one round trip, against 1000 round trips;
-//  - pub/sub: a subscriber on its own connection gets what is published;
-//  - two stores, as two servers would have, counting one limit together.
-// The server comes from RAL_REDIS_HOST, RAL_REDIS_PORT and RAL_REDIS_PASSWORD
-// (default 127.0.0.1:6379 without a password).
-
-type
-  TDemo = class
-  public
-    Lock: TCriticalSection;
-    Messages: TStringList;
-    constructor Create;
-    destructor Destroy; override;
-    procedure Arrived(Sender: TObject; const AChannel, APattern: StringRAL;
-      const APayload: RawByteString);
-  end;
-
-constructor TDemo.Create;
-begin
-  Lock := TCriticalSection.Create;
-  Messages := TStringList.Create;
-end;
-
-destructor TDemo.Destroy;
-begin
-  Messages.Free;
-  Lock.Free;
-  inherited Destroy;
-end;
-
-procedure TDemo.Arrived(Sender: TObject; const AChannel, APattern: StringRAL;
-  const APayload: RawByteString);
-begin
-  // the subscriber's own thread: keep it short and thread safe (the main thread prints)
-  Lock.Acquire;
-  try
-    Messages.Add('  received on ' + string(AChannel) + ': ' + string(APayload));
-  finally
-    Lock.Release;
-  end;
-end;
+// Redis and Valkey commands with PascalRAL (package RALStoreRedisPackage): strings with
+// expiry, counters, hashes, and a pipeline of 1000 commands in one round trip.
+// The server comes from RAL_REDIS_HOST, RAL_REDIS_PORT (default 6379) and
+// RAL_REDIS_PASSWORD (default none). Without RAL_REDIS_HOST the program says what is
+// missing and ends. Store and pub/sub have their own examples (RedisStoreExample,
+// RedisPubSubExample).
 
 function Env(const AName, ADefault: string): string;
 begin
@@ -62,25 +25,25 @@ begin
 end;
 
 var
-  Demo: TDemo;
   Redis: TRALRedisClient;
-  Subscriber: TRALRedisSubscriber;
-  StoreA, StoreB: TRALRedisStore;
   Pipe: TRALRedisPipeline;
   Replies: TObjectList;
   Value: RawByteString;
   Fields: TStringList;
   Start: TDateTime;
-  I, Allowed: Integer;
+  I: Integer;
 begin
-  Demo := TDemo.Create;
+  if Env('RAL_REDIS_HOST', '') = '' then
+  begin
+    WriteLn('Set RAL_REDIS_HOST (and RAL_REDIS_PORT, RAL_REDIS_PASSWORD) to a Redis or ' +
+      'Valkey server. Nothing was connected.');
+    Exit;
+  end;
   Redis := TRALRedisClient.Create(nil);
-  Subscriber := TRALRedisSubscriber.Create(nil);
-  StoreA := TRALRedisStore.Create(nil);
-  StoreB := TRALRedisStore.Create(nil);
   Fields := TStringList.Create;
   try
-    Redis.Host := StringRAL(Env('RAL_REDIS_HOST', '127.0.0.1'));
+    // 1. the client: the server's address and password
+    Redis.Host := StringRAL(Env('RAL_REDIS_HOST', ''));
     Redis.Port := StrToInt(Env('RAL_REDIS_PORT', '6379'));
     Redis.Password := StringRAL(Env('RAL_REDIS_PASSWORD', ''));
     try
@@ -94,7 +57,8 @@ begin
     end;
     WriteLn('Connected to ', Redis.Host, ':', Redis.Port);
 
-    WriteLn('1. Commands');
+    // 2. commands: a string that expires (the time is in milliseconds), a counter, a hash
+    WriteLn('Commands');
     Redis.SetValue('demo:greeting', 'hello', 60000);
     if Redis.GetValue('demo:greeting', Value) then
       WriteLn('  demo:greeting = ', string(Value), ', lives ',
@@ -105,7 +69,8 @@ begin
     Redis.HashGetAll('demo:customer:42', Fields);
     WriteLn('  demo:customer:42 = ', Fields.CommaText);
 
-    WriteLn('2. Pipeline');
+    // 3. a pipeline sends the commands in one write and reads the replies together
+    WriteLn('Pipeline');
     Redis.Delete(['demo:counter']);
     Start := Now;
     for I := 1 to 1000 do
@@ -126,56 +91,9 @@ begin
     finally
       Pipe.Free;
     end;
-
-    WriteLn('3. Pub/sub');
-    Subscriber.Client := Redis;
-    Subscriber.Channels.Add('demo:news');
-    Subscriber.OnMessage := Demo.Arrived;
-    Subscriber.Active := True;
-    if Subscriber.WaitSubscribed(1, 3000) then
-    begin
-      for I := 1 to 3 do
-        Redis.Publish('demo:news', RawByteString('news number ' + IntToStr(I)));
-      I := 0;
-      while (Demo.Messages.Count < 3) and (I < 3000) do
-      begin
-        Sleep(10);
-        Inc(I, 10);
-      end;
-      Demo.Lock.Acquire;
-      try
-        for I := 0 to Demo.Messages.Count - 1 do
-          WriteLn(Demo.Messages[I]);
-      finally
-        Demo.Lock.Release;
-      end;
-    end;
-    Subscriber.Active := False;
-
-    WriteLn('4. Two servers, one limit');
-    StoreA.Client := Redis;
-    StoreB.Client := Redis;
-    StoreA.KeyPrefix := 'demo:limit:';
-    StoreB.KeyPrefix := 'demo:limit:';
-    StoreA.Clear;
-    // each "server" counts the same client; together they allow 5 per minute
-    Allowed := 0;
-    for I := 1 to 4 do
-    begin
-      if StoreA.Increment('client-1', 1, 60000) <= 5 then
-        Inc(Allowed);
-      if StoreB.Increment('client-1', 1, 60000) <= 5 then
-        Inc(Allowed);
-    end;
-    WriteLn('  8 requests on two servers, ', Allowed, ' allowed (the limit is 5)');
-    StoreA.Clear;
     Redis.Delete(['demo:greeting', 'demo:visits', 'demo:customer:42', 'demo:counter']);
   finally
     Fields.Free;
-    StoreA.Free;
-    StoreB.Free;
-    Subscriber.Free;
     Redis.Free;
-    Demo.Free;
   end;
 end.

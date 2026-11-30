@@ -60,7 +60,7 @@ object fPrincipal: TfPrincipal
     Top = 96
   end
   object Telegram1: TRALChatTelegram
-    TokenName = 'TELEGRAM_TOKEN'
+    TokenName = 'RAL_TELEGRAM_TOKEN'
     TokenSource = tsEnvironment
     Bot = Bot1
     ReceiveMode = crmPolling

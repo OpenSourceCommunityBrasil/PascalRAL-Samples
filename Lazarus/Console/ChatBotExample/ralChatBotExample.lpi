@@ -95,9 +95,6 @@
         <PackageName Value="RALModuleChatPackage"/>
       </Item>
       <Item>
-        <PackageName Value="RALModuleChatTelegramPackage"/>
-      </Item>
-      <Item>
         <PackageName Value="RALModuleChatMetaPackage"/>
       </Item>
     </RequiredPackages>

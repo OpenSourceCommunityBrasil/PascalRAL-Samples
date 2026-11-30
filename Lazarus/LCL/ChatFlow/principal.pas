@@ -1,9 +1,14 @@
-/// Uma conversa em etapas no Telegram (RAL 2.0, RALModuleChatPackage e
-/// RALModuleChatTelegramPackage): o robo, o canal e o fluxo de tres etapas estao
-/// no formulario, montados so no Object Inspector (veja o Steps do Flow1); o codigo
-/// so liga, desliga e mostra o pedido que chegou ao fim.
-/// O token vem da variavel de ambiente TELEGRAM_TOKEN (peca um ao @BotFather).
-/// Guia: https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot-fluxo
+/// A conversation in steps on Telegram (RAL 2.0, RALModuleChatPackage and
+/// RALModuleChatTelegramPackage). The feature is set up in the designer, not in code:
+///  1. Bot1 (TRALChatBot) holds the channel (Channels) and the file that keeps each
+///     conversation's step (PersistFile);
+///  2. Telegram1 (TRALChatTelegram) reads the token from the environment variable
+///     RAL_TELEGRAM_TOKEN (TokenSource, TokenName) and polls (ReceiveMode);
+///  3. Flow1 (TRALChatFlow) is the conversation: StartCommand, the Steps (Name, Prompt,
+///     Validation, Options), FinishText, CancelWords and the events OnFinish/OnCancel.
+/// The code only starts and stops the channel and shows the finished order. Without the
+/// variable the form says what is missing and connects to nothing.
+/// Guide: https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot-fluxo
 unit Principal;
 
 {$IFDEF FPC}
@@ -103,11 +108,12 @@ procedure TfPrincipal.btnIniciarClick(Sender: TObject);
 var
   vReport: StringRAL;
 begin
-  if GetEnvironmentVariable('TELEGRAM_TOKEN') = '' then
+  if GetEnvironmentVariable('RAL_TELEGRAM_TOKEN') = '' then
   begin
-    mLog.Lines.Add('Defina a variavel de ambiente TELEGRAM_TOKEN com o token do @BotFather.');
+    mLog.Lines.Add('Defina a variavel de ambiente RAL_TELEGRAM_TOKEN com o token do @BotFather.');
     Exit;
   end;
+  // 4. check the token (asks Telegram who the bot is, sends nothing) and start the polling
   if not Telegram1.TestToken(vReport) then
   begin
     mLog.Lines.Add('O Telegram recusou o token: ' + string(vReport));
@@ -126,7 +132,7 @@ end;
 
 procedure TfPrincipal.Flow1Finish(Sender: TObject; AContext: TRALChatFlowContext);
 begin
-  // as respostas ficam na sessao da conversa, com o nome de cada etapa
+  // 5. the answers stay in the conversation's session, under the name of each step
   Log(Format('Pedido de %s: %s pizza(s) de %s', [string(AContext.GetValue('nome')),
     string(AContext.GetValue('quantidade')), string(AContext.GetValue('sabor'))]));
 end;

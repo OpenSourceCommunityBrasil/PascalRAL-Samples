@@ -1,34 +1,46 @@
 # ChatBotExample
 
-Robô de chat em programa de console com o PascalRAL 2.0 (pacotes `RALModuleChatPackage`, `RALModuleChatTelegramPackage` e `RALModuleChatMetaPackage`). Fala em até três canais ao mesmo tempo: Telegram, WhatsApp (Cloud API) e Messenger. Cada canal só é ligado se as suas variáveis de ambiente estiverem definidas; senão o programa avisa que o pulou. Nenhum segredo fica no código nem aparece na tela.
+Um robô de chat que **recebe por webhook** com o PascalRAL 2.0. Um *webhook* é um endereço do seu programa que a plataforma (a Meta, no WhatsApp e no Messenger) chama a cada mensagem nova, em vez de o robô ficar perguntando. O `TRALChatWebhookModule` recebe a chamada, confere a assinatura (o `X-Hub-Signature-256`, calculado com a chave secreta do app, a *App Secret*) e entrega a mensagem ao `TRALChatBot`, que a trata no `OnMessage` ou num comando. Use quando o robô roda num servidor que a plataforma alcança por HTTPS.
 
-## O que ele faz
+## Passo a passo
 
-1. **`/start`:** cumprimenta e mostra dois botões; a escolha chega em `OnCallback`.
-2. **`/time`:** responde com a hora do computador.
-3. **`/template`:** (WhatsApp) envia o template aprovado para a conversa com `TRALChatWhatsApp.TemplateMessage`, o único tipo de mensagem que o WhatsApp deixa a empresa iniciar fora da janela de 24 horas.
-4. **Texto:** devolve o que a pessoa escreveu e quantas mensagens aquela conversa já mandou, um valor guardado na sessão da conversa (`Sessions`), gravada em `chatbot.sessions` para sobreviver a um reinício.
-5. **Foto:** responde com o tamanho da imagem.
+1. O robô (`TRALChatBot`): `OnMessage` trata o texto (aqui devolve o que a pessoa disse e quantas mensagens a conversa já mandou, um valor guardado em `Bot.Sessions`, a memória de cada conversa) e um comando (`/time`, que responde a hora do computador) é um item de `Bot.Commands`.
+2. O canal: o `TRALChatWhatsApp` ou o `TRALChatMeta` (Messenger), conforme as variáveis definidas. `TokenSource := tsEnvironment` lê o token de acesso da variável; `AppSecret` confere a assinatura de cada webhook (um pedido sem assinatura válida é recusado) e `VerifyToken` é o texto que a plataforma manda para provar que o endereço é seu.
+3. O módulo de webhook (`TRALChatWebhookModule`) liga o robô ao servidor e cria a rota do canal (`/whatsapp` ou `/meta`). O servidor mínimo está no [ConsoleApplication](../ConsoleApplication).
 
 ## Variáveis de ambiente
 
 | Canal | Variáveis |
 | --- | --- |
-| Telegram (polling, sem servidor) | `TELEGRAM_TOKEN` |
-| WhatsApp (webhook) | `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_ID` |
-| Messenger (webhook) | `MESSENGER_TOKEN`, `MESSENGER_APP_SECRET`, `MESSENGER_VERIFY_TOKEN`, `MESSENGER_PAGE_ID` |
-| Servidor do webhook | `PORT` (padrão 8080), `PUBLIC_URL` (endereço público com HTTPS, só para imprimir as URLs) |
-| `/template` | `WHATSAPP_TEMPLATE` (padrão `hello_world`), `WHATSAPP_TEMPLATE_LANG` (padrão `en_US`) |
+| WhatsApp | `RAL_WHATSAPP_TOKEN`, `RAL_WHATSAPP_APP_SECRET`, `RAL_WHATSAPP_VERIFY_TOKEN`, `RAL_WHATSAPP_PHONE_ID` |
+| Messenger | `RAL_MESSENGER_TOKEN`, `RAL_MESSENGER_APP_SECRET`, `RAL_MESSENGER_VERIFY_TOKEN`, `RAL_MESSENGER_PAGE_ID` |
+| Servidor | `RAL_CHAT_PORT` (padrão 8080) |
+
+Sem nenhum canal completo o programa diz o que falta e sai com código 0; **ele nunca se conecta a um serviço de verdade sem a sua conta**. De onde tirar cada valor: [ChatWhatsAppExample](../ChatWhatsAppExample) e [ChatMessengerExample](../ChatMessengerExample).
 
 ## Como rodar
 
-1. **Telegram:** no Telegram, converse com **@BotFather**, mande `/newbot` e ponha o token em `TELEGRAM_TOKEN`.
-2. **WhatsApp:** no app da Meta (developers.facebook.com) com o produto WhatsApp: `WHATSAPP_TOKEN` é o token de acesso (o temporário serve para testar; em produção use o de um usuário do sistema), `WHATSAPP_PHONE_ID` é o *Phone number ID* (não o número), `WHATSAPP_APP_SECRET` vem de Configurações do app > Básico > Chave secreta do app, e `WHATSAPP_VERIFY_TOKEN` é um texto qualquer que você inventa.
-3. **Messenger:** no mesmo tipo de app, com o produto Messenger: `MESSENGER_TOKEN` é o token de acesso da página, `MESSENGER_PAGE_ID` o id da página, `MESSENGER_APP_SECRET` a chave secreta do app e `MESSENGER_VERIFY_TOKEN` outro texto que você inventa.
-4. Instale/compile `PascalRAL`, os motores (`NetHttpRAL` e `IndyRAL` no Delphi, `fpHTTPRAL` no Lazarus, com a OpenSSL ao lado do executável no Windows), `RALModuleChatPackage`, `RALModuleChatTelegramPackage` e `RALModuleChatMetaPackage`, compile e execute.
-5. O programa mostra as URLs do webhook. A Meta só chama endereços públicos com HTTPS: use um túnel (ngrok, cloudflared) ou um proxy reverso para a `PORT` e defina `PUBLIC_URL` com o endereço dele.
-6. No painel do app da Meta, em **Webhooks**: coloque a URL mostrada (`<PUBLIC_URL>/whatsapp` ou `<PUBLIC_URL>/meta`) em *Callback URL* e o valor do `..._VERIFY_TOKEN` em *Verify token*, e verifique (o programa responde ao desafio `hub.challenge`). Assine o campo `messages` no WhatsApp (objeto `whatsapp_business_account`) e `messages` e `messaging_postbacks` no Messenger (objeto `page`).
-7. Todo pedido é conferido pela assinatura `X-Hub-Signature-256` com o App Secret; um sem assinatura válida é recusado.
-8. Converse com o robô; Enter no console encerra. No WhatsApp de testes, o número que vai receber precisa estar na lista de destinatários do app, e fora da janela de 24 horas só o `/template` chega.
+Pacotes: `PascalRAL`, o motor (`NetHttpRAL` e `IndyRAL` no Delphi), `RALModuleChatPackage` e `RALModuleChatMetaPackage`. Compile, defina as variáveis de um canal e execute. A Meta só chama endereços públicos com HTTPS: publique a porta com um túnel (ngrok, cloudflared) ou um proxy reverso e cadastre `<endereço público>/whatsapp` (ou `/meta`) no painel do app, com o valor de `..._VERIFY_TOKEN`. Enter no console encerra.
 
-Para receber o Telegram por webhook em vez de polling, veja a página [Chatbot no Telegram](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot-telegram) da wiki.
+No bash: `RAL_CHAT_PORT=8080 RAL_WHATSAPP_TOKEN=... ./ralChatBotExample`. No Windows (`cmd`), uma linha `set NOME=valor` por variável antes de rodar o `.exe`.
+
+## O que aparece na tela
+
+Sem variáveis:
+
+```
+Set the RAL_WHATSAPP_* variables (TOKEN, APP_SECRET, VERIFY_TOKEN, PHONE_ID) or the RAL_MESSENGER_* ones (TOKEN, APP_SECRET, VERIFY_TOKEN, PAGE_ID). Nothing was connected.
+```
+
+Com as do WhatsApp (valores de mentira, só para provar o webhook sem falar com a Meta):
+
+```
+Webhook: http://localhost:18080/whatsapp
+Publish it with HTTPS and give the address to the platform. Press Enter to stop.
+```
+
+E a verificação que a Meta faz ao cadastrar a URL, com o `curl`: o desafio certo volta (`curl "http://127.0.0.1:18080/whatsapp?hub.mode=subscribe&hub.verify_token=vt&hub.challenge=12345"` responde `12345`), com o token errado a resposta é 403, e um POST sem assinatura é 401. Com uma conta de verdade, cada mensagem aparece como `whatsapp/<número>: <texto>` e é respondida (não provado aqui: exige uma conta).
+
+## Depois
+
+Guia: [Chatbot](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot). Um exemplo por canal: [ChatWhatsAppExample](../ChatWhatsAppExample), [ChatMessengerExample](../ChatMessengerExample), [ChatTelegramExample](../ChatTelegramExample); o Telegram já saiu daqui, e o envio de modelo do WhatsApp também. Conversa em etapas: [ChatFlow](../../VCL/ChatFlow).
