@@ -54,19 +54,11 @@ object fPrincipal: TfPrincipal
     TabOrder = 3
   end
   object cliente: TRALClient
-    Authentication = basic
     ConnectTimeout = 30000
     EngineType = 'fpHTTP'
     KeepAlive = True
     RequestTimeout = 10000
     Left = 24
-    Top = 240
-  end
-  object basic: TRALClientBasicAuth
-    AutoGetToken = True
-    UserName = 'admin'
-    Password = 'admin'
-    Left = 80
     Top = 240
   end
 end

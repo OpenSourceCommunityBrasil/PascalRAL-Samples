@@ -6,23 +6,21 @@ interface
 
 uses
   Classes, SysUtils, Forms, StdCtrls,
-  RALfpHTTPServer, RALRequest, RALResponse, RALConsts, RALMIMETypes, RALCORS, RALContent;
+  RALRequest, RALResponse, RALConsts, RALMIMETypes, RALfpHTTPServer;
 
 type
 
   { TForm1 }
 
   TForm1 = class(TForm)
+    // 1. Drop an engine component on the form: this one is the fpHTTP
+    // server (see the .lfm); it holds the port and the routes.
     server: TRALfpHttpServer;
-    RALCompressPlugin1: TRALCompressPlugin;
-    RALCORSPlugin1: TRALCORSPlugin;
     lblStatus: TLabel;
     ToggleBox1: TToggleBox;
     procedure FormCreate(Sender: TObject);
     procedure PingReply(ARequest: TRALRequest; AResponse: TRALResponse);
     procedure ToggleBox1Change(Sender: TObject);
-  private
-    procedure UpdateStatus;
   end;
 
 var
@@ -36,33 +34,29 @@ implementation
 
 procedure TForm1.FormCreate(Sender: TObject);
 begin
+  // 2. Create a route: a name and the handler that answers it
   server.CreateRoute('ping', @PingReply);
-  UpdateStatus;
 end;
 
 procedure TForm1.PingReply(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
-  { rctTEXTPLAIN is not optional here: the two-argument Answer defaults the
-    content type to rctAPPLICATIONJSON, so the body went out as 'pong' under
-    Content-Type: application/json, which is not valid JSON. }
+  // 3. The handler fills the answer: status, text and content type
   AResponse.Answer(HTTP_OK, 'pong', rctTEXTPLAIN);
 end;
 
 procedure TForm1.ToggleBox1Change(Sender: TObject);
 begin
-  server.Active := ToggleBox1.Checked;
-  UpdateStatus;
-end;
-
-procedure TForm1.UpdateStatus;
-begin
-  if server.Active then
+  if ToggleBox1.Checked then
   begin
+    // 4. Start the server (the port is the Port property of the component)
+    server.Start;
     ToggleBox1.Caption := 'Desligar';
     lblStatus.Caption := 'ouvindo em http://localhost:' + IntToStr(server.Port) + '/ping';
   end
   else
   begin
+    // 5. Stop the server
+    server.Stop;
     ToggleBox1.Caption := 'Ligar';
     lblStatus.Caption := 'parado';
   end;

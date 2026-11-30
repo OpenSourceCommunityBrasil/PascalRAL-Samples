@@ -1,8 +1,8 @@
 object fPrincipal: TfPrincipal
   Left = 0
   Top = 0
-  Caption = 'RAL Basic Server'
-  ClientHeight = 203
+  Caption = 'RAL Basic Server - Sagui'
+  ClientHeight = 90
   ClientWidth = 403
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -12,79 +12,36 @@ object fPrincipal: TfPrincipal
   Font.Style = []
   OnCreate = FormCreate
   TextHeight = 13
-  object Label1: TLabel
-    Left = 8
-    Top = 53
-    Width = 34
-    Height = 13
-    Caption = 'Routes'
-  end
-  object Label2: TLabel
-    Left = 119
-    Top = 53
-    Width = 17
-    Height = 13
-    Caption = 'Log'
-  end
   object lServerPath: TLabel
-    Left = 286
-    Top = 34
-    Width = 54
+    Left = 8
+    Top = 56
+    Width = 38
     Height = 13
-    Caption = 'ServerPath'
+    Caption = 'Offline'
+  end
+  object lePort: TLabeledEdit
+    Left = 8
+    Top = 24
+    Width = 89
+    Height = 21
+    EditLabel.Width = 20
+    EditLabel.Height = 13
+    EditLabel.Caption = 'Port'
+    TabOrder = 0
+    Text = '8000'
   end
   object ToggleSwitch1: TToggleSwitch
     Left = 323
     Top = 8
     Width = 72
     Height = 20
-    TabOrder = 0
-    OnClick = ToggleSwitch1Click
-  end
-  object Memo2: TMemo
-    Left = 119
-    Top = 72
-    Width = 282
-    Height = 130
-    Lines.Strings = (
-      'Memo2')
     TabOrder = 1
-  end
-  object lePort: TLabeledEdit
-    Left = 8
-    Top = 18
-    Width = 89
-    Height = 21
-    EditLabel.Width = 20
-    EditLabel.Height = 13
-    EditLabel.Caption = 'Port'
-    TabOrder = 2
-    Text = ''
-  end
-  object Memo1: TMemo
-    Left = 8
-    Top = 72
-    Width = 105
-    Height = 130
-    ReadOnly = True
-    TabOrder = 3
-    WordWrap = False
+    OnClick = ToggleSwitch1Click
   end
   object Server: TRALSaguiServer
     Active = False
-    CookieLife = 30
-    IPConfig.IPv6Enabled = False
-    ResponsePages = <>
     Port = 8000
-    Routes = <>
-    ShowServerStatus = True
-    SSL.Enabled = False
     Left = 192
     Top = 8
-  end
-  object RALCompressPlugin1: TRALCompressPlugin
-    Server = Server
-    Left = 192
-    Top = 64
   end
 end

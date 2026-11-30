@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Dialogs, StdCtrls,
-  RALClient, RALTypes, RALfpHTTPClient, RALAuthentication, RALResponse;
+  RALClient, RALTypes, RALfpHTTPClient, RALResponse;
 
 type
   TfPrincipal = class(TForm)
@@ -15,7 +15,6 @@ type
     Button3: TButton;
     Button4: TButton;
     cliente: TRALClient;
-    basic: TRALClientBasicAuth;
     lInfo: TLabel;
     procedure Button1Click(Sender: TObject);
     procedure Button2Click(Sender: TObject);

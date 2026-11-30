@@ -17,17 +17,15 @@ object fPrincipal: TfPrincipal
     Top = 72
     Width = 333
     Height = 114
+    AutoSize = False
     Caption = 
-      'This example works alongside the Basic Server Sample. It'#39's advis' +
-      'ed to run both of them to know how things work.'#13#10#13#10'There'#39's a FMX' +
-      ' Basic Client Sample which works indepedantly of our server samp' +
-      'le.'
+      'This example works alongside the Basic Server Sample. Run the se' +
+      'rver first, then click the buttons.'
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -16
     Font.Name = 'Tahoma'
     Font.Style = []
-    Font.Quality = fqClearType
     ParentFont = False
     WordWrap = True
   end
@@ -68,22 +66,9 @@ object fPrincipal: TfPrincipal
     OnClick = Button4Click
   end
   object cliente: TRALClient
-    Authentication = basic
-    ConnectTimeout = 30000
-    CompressType = ctGZip
-    CriptoOptions.CriptType = crNone
     EngineType = 'Indy'
     KeepAlive = True
-    RequestTimeout = 10000
-    UserAgent = 'RALClient 0.11.0-3 alpha; Engine Indy 10.6.2.0'
     Left = 24
-    Top = 240
-  end
-  object basic: TRALClientBasicAuth
-    AutoGetToken = True
-    UserName = 'admin'
-    Password = 'admin'
-    Left = 80
     Top = 240
   end
 end

@@ -1,8 +1,8 @@
 object fPrincipal: TfPrincipal
   Left = 0
   Top = 0
-  Caption = 'RAL Basic Server'
-  ClientHeight = 203
+  Caption = 'RAL Basic Server - Indy'
+  ClientHeight = 90
   ClientWidth = 403
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -12,174 +12,36 @@ object fPrincipal: TfPrincipal
   Font.Style = []
   OnCreate = FormCreate
   TextHeight = 13
-  object Label1: TLabel
-    Left = 8
-    Top = 53
-    Width = 34
-    Height = 13
-    Caption = 'Routes'
-  end
-  object Label2: TLabel
-    Left = 119
-    Top = 53
-    Width = 17
-    Height = 13
-    Caption = 'Log'
-  end
   object lServerPath: TLabel
-    Left = 286
-    Top = 34
-    Width = 54
+    Left = 8
+    Top = 56
+    Width = 38
     Height = 13
-    Caption = 'ServerPath'
+    Caption = 'Offline'
+  end
+  object lePort: TLabeledEdit
+    Left = 8
+    Top = 24
+    Width = 89
+    Height = 21
+    EditLabel.Width = 20
+    EditLabel.Height = 13
+    EditLabel.Caption = 'Port'
+    TabOrder = 0
+    Text = '8000'
   end
   object ToggleSwitch1: TToggleSwitch
     Left = 323
     Top = 8
     Width = 72
     Height = 20
-    TabOrder = 0
-    OnClick = ToggleSwitch1Click
-  end
-  object Memo2: TMemo
-    Left = 119
-    Top = 72
-    Width = 282
-    Height = 130
-    Lines.Strings = (
-      'Memo2')
     TabOrder = 1
-  end
-  object lePort: TLabeledEdit
-    Left = 8
-    Top = 18
-    Width = 89
-    Height = 21
-    EditLabel.Width = 20
-    EditLabel.Height = 13
-    EditLabel.Caption = 'Port'
-    TabOrder = 2
-    Text = ''
-  end
-  object Memo1: TMemo
-    Left = 8
-    Top = 72
-    Width = 105
-    Height = 130
-    ReadOnly = True
-    TabOrder = 3
-    WordWrap = False
+    OnClick = ToggleSwitch1Click
   end
   object Server: TRALIndyServer
     Active = False
-    CookieLife = 30
-    IPConfig.IPv4Bind = '0.0.0.0'
-    IPConfig.IPv6Bind = '::'
-    IPConfig.IPv6Enabled = False
-    ResponsePages = <
-      item
-        StatusCode = 400
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>400 - BadRequest</h1><p>The ser' +
-            'ver informs that it doesn'#39't like the input params</p></body></ht' +
-            'ml>')
-      end
-      item
-        StatusCode = 401
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>401 - Unauthorized</h1><p>The s' +
-            'erver informs that it doesn'#39't know you</p></body></html>')
-      end
-      item
-        StatusCode = 403
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>403 - Forbidden</h1><p>The serv' +
-            'er informs that it doesn'#39't want you to access</p></body></html>')
-      end
-      item
-        StatusCode = 404
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>404 - Not Found</h1><p>The serv' +
-            'er informs that the page you'#39're requesting doesn'#39't exist in this' +
-            ' reality</p></body></html>')
-      end
-      item
-        StatusCode = 415
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>415 - Unsuported Media Type</h1' +
-            '><p>The server informs that it doesn'#39't know what you'#39're asking</' +
-            'p></body></html>')
-      end
-      item
-        StatusCode = 500
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>500 - Internal Server Error</h1' +
-            '><p>The server made something that it shouldn'#39't</p></body></html' +
-            '>')
-      end
-      item
-        StatusCode = 501
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>501 - Not Implemented</h1><p>Th' +
-            'e server informs that it doesn'#39't exist</p></body></html>')
-      end
-      item
-        StatusCode = 503
-        Page.Strings = (
-          
-            '<!DOCTYPE html><html lang="en-US"><head><title>RALServer - 0.9.8' +
-            ' - alpha</title></head><body><h1>503 - Service Unavailable</h1><' +
-            'p>The server informs that it doesn'#39't want to work now and you sh' +
-            'ould try later</p></body></html>')
-      end>
     Port = 8000
-    Routes = <>
-    ServerStatus.Strings = (
-      
-        '<!DOCTYPE html><html lang="en-us"><head><title>RALServer - 0.9.7' +
-        ' - alpha</title></head><body><h1>Server OnLine</h1><h4>Version: ' +
-        '0.9.7 - alpha</h4><h4>Engine: %ralengine%</h4></body></html>')
-    ShowServerStatus = True
-    ListenQueue = -1
-    MaxConnections = -1
-    SSL.Enabled = False
-    SSL.SSLOptions.Mode = sslmUnassigned
-    SSL.SSLOptions.VerifyMode = []
-    SSL.SSLOptions.VerifyDepth = 0
     Left = 192
     Top = 8
-  end
-  object RALCompressPlugin1: TRALCompressPlugin
-    Server = Server
-    Left = 192
-    Top = 64
-  end
-  object RALCORSPlugin1: TRALCORSPlugin
-    Server = Server
-    Options.AllowHeaders.Strings = (
-      'Content-Type'
-      'Origin'
-      'Accept'
-      'Authorization'
-      'Content-Encoding'
-      'Accept-Encoding')
-    Options.AllowOrigin = '*'
-    Options.MaxAge = 86400
-    Left = 192
-    Top = 120
   end
 end

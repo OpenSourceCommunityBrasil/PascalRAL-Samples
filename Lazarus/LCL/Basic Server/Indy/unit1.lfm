@@ -26,41 +26,8 @@ object Form1: TForm1
   end
   object server: TRALIndyServer
     Active = False
-    CookieLife = 30
-    IPConfig.IPv4Bind = '0.0.0.0'
-    IPConfig.IPv6Bind = '::'
-    IPConfig.IPv6Enabled = False
-    ResponsePages = <>
     Port = 8000
-    Routes = <>
-    ShowServerStatus = True
-    ListenQueue = -1
-    MaxConnections = -1
-    SSL.Enabled = False
-    SSL.SSLOptions.Mode = sslmUnassigned
-    SSL.SSLOptions.VerifyMode = []
-    SSL.SSLOptions.VerifyDepth = 0
     Left = 176
     Top = 16
-  end
-  object RALCompressPlugin1: TRALCompressPlugin
-    Server = server
-    Left = 176
-    Top = 72
-  end
-  object RALCORSPlugin1: TRALCORSPlugin
-    Server = server
-    Options.AllowHeaders.Strings = (
-      'Content-Type'
-      'Origin'
-      'Accept'
-      'Authorization'
-      'Content-Encoding'
-      'Accept-Encoding'
-    )
-    Options.AllowOrigin = '*'
-    Options.MaxAge = 86400
-    Left = 176
-    Top = 128
   end
 end
