@@ -17,6 +17,7 @@ uses
 // users (ana and bia) fill their carts; each sees only its own.
 
 type
+  // 1. the resource: a class of TRALStatefulResource; what it keeps in fields is the state
   TCart = class(TRALStatefulResource)
   private
     FItems: TStringList;
@@ -43,12 +44,16 @@ end;
 
 procedure TCart.DefineRoutes;
 begin
+  // 2. the routes of the resource are its methods
   Route('cart/add', Add, 'adds ?item= to the cart of the session');
   Route('cart', Show, 'the cart of the session');
 end;
 
 procedure TCart.Add(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
+  // 3. StartSession keeps this instance and sends the session cookie; without it the
+  // instance dies with the request
+  StartSession;
   // a plain field: the calls of one session never run at the same time
   FItems.Add(string(ARequest.ParamByName('item').AsString));
   AResponse.Answer(200, StringRAL(IntToStr(FItems.Count) + ' item(s)'), rctTEXTPLAIN);
@@ -109,6 +114,7 @@ var
   FCarts: TRALStatefulModule;
   FAna, FBia: TUser;
 begin
+  // 4. register the class so the module can find it by name
   RALRegisterResource(TCart);
   FServer := TRALInProcServer.Create(nil);
   FCarts := TRALStatefulModule.Create(nil);
@@ -116,6 +122,7 @@ begin
   FBia := TUser.Create('bia');
   try
     FServer.ServerName := 'shop';
+    // 5. one instance of TCart per session (the cookie)
     FCarts.ResourceClass := 'TCart';
     FCarts.Lifetime := mlPerSession;
     FCarts.Server := FServer;

@@ -42,16 +42,21 @@ begin
   FClient := TRALClient.Create(nil);
   try
     FServer.ServerName := 'loja';
+    // 1. a plain route that answers JSON, knowing nothing about HAL or HTML
     FServer.CreateRoute('clientes/:id', FDemo.Customer, 'one customer');
+    // 2. describe the resource: the path it applies to, its type name and title
     FResource := FPlugin.Resources.Add;
     FResource.Path := 'clientes/:id';
     FResource.ResourceType := 'clientes';
     FResource.Title := 'Cliente';
+    // 3. the links to list in every format (name=template)
     FResource.Links.Add('pedidos=/clientes/{id}/pedidos');
+    // 4. link the plugin to the server; the format now follows the Accept header
     FPlugin.Server := FServer;
     FServer.Active := True;
     FClient.EngineType := 'InProc';
     FClient.BaseURL.Text := 'inproc://loja';
+    // 5. ask the same route in four formats
     for FAccept in ['application/json', 'application/hal+json', 'application/vnd.api+json',
       'text/html'] do
     begin

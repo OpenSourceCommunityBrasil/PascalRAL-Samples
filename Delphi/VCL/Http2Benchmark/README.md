@@ -1,5 +1,7 @@
 # Http2Benchmark
 
+> **Cenário, não exemplo de um recurso.** Este projeto junta de propósito servidor e cliente HTTP/2, `http.sys` e TLS, compressão, criptografia, rotas, DAO e DBWare sobre Firebird, para medir tudo junto com um benchmark. Se você quer ver um recurso de cada vez, comece pelos exemplos pequenos: [Http2Example](../../Console/Http2Example) (HTTP/2), [SelfSignedExample](../../Console/SelfSignedExample) (certificado autoassinado) e [DataAPIExample](../../Console/DataAPIExample) (banco por HTTP). Este aqui existe para comparar QUIC e HTTP/2.
+
 O **mesmo** benchmark do [`QuicBenchmark`](../QuicBenchmark/) ao lado, com os
 motores trocados — é para isso que ele existe: rodar os dois, lado a lado, na
 mesma máquina, e comparar QUIC com HTTP/2.
@@ -61,17 +63,17 @@ ela apaga antes de amarrar.
 
 ### Desfazendo tudo
 
-Preparações repetidas — deste exemplo, do `RALDemoHTTP2`, de versões diferentes
+Preparações repetidas — deste exemplo, de uma demonstração anterior, de versões diferentes
 do script — empilham certificados na loja da máquina e deixam a mesma porta com
 amarrações apontando para certificados diferentes. O http.sys atende pela mais
 específica, que pode não ser a que o cliente espera, e o sintoma é um handshake
 que fecha com o certificado "errado" sem ninguém entender por quê.
 
-[`DesfazerPreparacaoHttps`](../HTTP2/DesfazerPreparacaoHttps/) devolve a máquina
+[`DesfazerPreparacaoHttps`](DesfazerPreparacaoHttps/) devolve a máquina
 ao estado de antes: apaga as amarrações (por porta **e** por certificado, o que
 pega uma esquecida em outra porta), as reservas de URL e os certificados
 autoassinados de `localhost` / nome da máquina das lojas `My` e `Root`. Fica na
-pasta do `RALDemoHTTP2` porque desfaz a preparação dos dois exemplos.
+pasta deste exemplo.
 
 ```powershell
 .\DesfazerPreparacaoHttps.ps1                     # pergunta as portas, mostra e confirma
@@ -140,7 +142,7 @@ O `http.sys` oferece dois ids de conexão, e nenhum dos dois serve:
   o seu. Com ele, 20 requisições sequenciais davam **1** conexão pedindo 1.1 e
   **20** pedindo h2, e 51 requisições simultâneas num cliente limitado a uma
   conexão contavam como 51. Pareceu que o WinHTTP não reusava conexão h2 — e ele
-  reusa: o `RALDemoHTTP2`, que conta sockets TCP num relay, sempre mostrou.
+  reusa: um relay que contava os sockets TCP, de uma demonstração anterior, sempre mostrou.
 - `RawConnectionId` acertou no Windows 10 e errou numa VPS com Windows Server:
   1500 requisições h2 como 1500 conexões, enquanto a tabela TCP do próprio
   servidor mostrava pico de **10** multiplexado e **30** sem.

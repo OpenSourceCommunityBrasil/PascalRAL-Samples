@@ -42,6 +42,7 @@ procedure THandlers.Stream(ARequest: TRALRequest; AResponse: TRALResponse);
 var
   vInt: Integer;
 begin
+  // 2. a streamed answer: BeginStream commits the status, each Send is one piece
   AResponse.BeginStream(HTTP_OK, 'text/plain');
   for vInt := 1 to 3 do
   begin
@@ -80,16 +81,19 @@ begin
   FClient := TRALClient.Create(nil);
   FHandlers := THandlers.Create;
   try
+    // 1. the server is the nghttp2 engine (HTTP/2 only); routes are as in any engine
     FServer.Port := 8000;
     FServer.CreateRoute('hello', FHandlers.Hello);
     FServer.CreateRoute('stream', FHandlers.Stream);
     FServer.Active := True;
     WriteLn('RALServer (nghttp2) running on Port ', FServer.Port);
 
+    // 3. the client is the NgHttp2 engine too; http:// is h2c (HTTP/2 with no TLS)
     FClient.EngineType := 'NgHttp2';
     FClient.BaseURL.Text := 'http://127.0.0.1:8000';
 
     FResponse := nil;
+    // 4. ProtocolVersion says what was settled: rhv2 is HTTP/2
     FClient.Get('/hello', FResponse);
     try
       WriteLn('GET /hello -> ', FResponse.StatusCode, ' "', string(FResponse.ResponseText),
@@ -99,6 +103,7 @@ begin
     end;
 
     WriteLn('GET /stream (pieces arrive as the server sends them):');
+    // 5. a Get with a handler reads the answer piece by piece, as it arrives
     FClient.Get('/stream', FHandlers.Piece, FResponse);
     try
       WriteLn('  status ', FResponse.StatusCode, ' via ', VersionName(FResponse.ProtocolVersion));

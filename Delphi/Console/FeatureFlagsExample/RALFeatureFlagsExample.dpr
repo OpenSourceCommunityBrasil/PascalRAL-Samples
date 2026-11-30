@@ -71,15 +71,20 @@ begin
   FServer := TRALInProcServer.Create(nil);
   FClient := TRALClient.Create(nil);
   try
+    // 1. the flags come from a file, read by TRALConfig (the basics of a server are in
+    // ConsoleApplication)
     FConfig.FileName := FFile;
     FConfig.Load;
     FFlags.Config := FConfig;
+    // 2. reread the file when it changes (checked at most every 100 ms)
     FFlags.ReloadInterval := 100;
+    // 3. a flag made in code: on for 30% of the users (always the same ones) and for ana
     FFlag := FFlags.Flags.Add;
     FFlag.Name := 'checkout-novo';
     FFlag.Percentage := 30;
     FFlag.Users.Add('ana');
 
+    // 4. ask whether a flag is on for a user
     FLine := '';
     for FUser := 1 to 20 do
       if FFlags.IsEnabled('checkout-novo', 'cliente' + IntToStr(FUser)) then
@@ -89,12 +94,14 @@ begin
 
     FServer.ServerName := 'flags';
     FServer.CreateRoute('relatorio', FDemo.Report, 'the new report');
+    // 5. link to the server: a flag with Paths answers 404 on them while it is off
     FFlags.Server := FServer;
     FServer.Active := True;
     FClient.EngineType := 'InProc';
     FClient.BaseURL.Text := 'inproc://flags';
     WriteLn('GET /relatorio with the flag off: ', Status(FClient));
-    // the file time may have a resolution of a second
+    // 6. turn the flag on by rewriting the file; no restart (the file time may have a
+    // resolution of a second, hence the wait)
     Sleep(1100);
     SaveText(FFile, '{"Flags":{"relatorio":{"Enabled":true,"Paths":["/relatorio"]}}}');
     Sleep(200);

@@ -45,7 +45,8 @@ implementation
 
 procedure TfPrincipal.Pessoas(ARequest: TRALRequest; AResponse: TRALResponse);
 begin
-  // the API: a list of people as JSON
+  // 1. the API the form calls: a list of people as JSON (an InProc server in the form,
+  // so the example runs alone; the basics of a server are in ConsoleApplication)
   AResponse.Answer(200, '[{"id":1,"name":"Ana","score":9.5,"active":true},' +
     '{"id":2,"name":"Bruno","score":7,"active":false},' +
     '{"id":3,"name":"Carla","score":8.25,"active":true}]', rctAPPLICATIONJSON);
@@ -57,6 +58,9 @@ begin
   FServidor.ServerName := 'api';
   FServidor.CreateRoute('pessoas', Pessoas);
   FServidor.Active := True;
+  // 2. the client the adapter uses points to that server (the adapter, the bind source
+  // and the links are in the form, set in the Object Inspector and the LiveBindings
+  // designer: Client, Route and FieldDefs of the adapter)
   RALClient1.EngineType := 'InProc';
   RALClient1.BaseURL.Text := 'inproc://api';
 end;
@@ -68,13 +72,13 @@ end;
 
 procedure TfPrincipal.btnCarregarClick(Sender: TObject);
 begin
-  // GET pessoas: the grid and the edit follow the adapter
+  // 3. Execute: GET of the adapter's Route; the grid and the edit follow the adapter
   RALJSONBindSourceAdapter1.Execute;
 end;
 
 procedure TfPrincipal.btnJSONClick(Sender: TObject);
 begin
-  // what was edited, back as JSON
+  // 4. what was edited, back as JSON
   mmJSON.Lines.Text := RALJSONBindSourceAdapter1.ToJSON;
 end;
 

@@ -40,6 +40,7 @@ procedure THandlers.Stream(ARequest: TRALRequest; AResponse: TRALResponse);
 var
   vInt: Integer;
 begin
+  // 2. a streamed answer: BeginStream commits the status, each Send is one piece
   AResponse.BeginStream(HTTP_OK, 'text/plain');
   for vInt := 1 to 3 do
   begin
@@ -70,12 +71,14 @@ begin
   FClient := TRALClient.Create(nil);
   FHandlers := THandlers.Create;
   try
+    // 1. the server is the AdvancedHTTP engine; routes are as in any engine
     FServer.Port := 8000;
     FServer.CreateRoute('hello', FHandlers.Hello);
     FServer.CreateRoute('stream', FHandlers.Stream);
     FServer.Active := True;
     WriteLn('RALServer (AdvancedHTTP) running on Port ', FServer.Port);
 
+    // 3. there is no AdvancedHTTP client: the client is the fpHTTP engine
     FClient.EngineType := 'fpHTTP';
     FClient.BaseURL.Text := 'http://127.0.0.1:8000';
 
@@ -88,6 +91,7 @@ begin
     end;
 
     WriteLn('GET /stream (pieces arrive as the server sends them):');
+    // 4. a Get with a handler reads the answer piece by piece, as it arrives
     FClient.Get('/stream', FHandlers.Piece, FResponse);
     try
       WriteLn('  status ', FResponse.StatusCode);

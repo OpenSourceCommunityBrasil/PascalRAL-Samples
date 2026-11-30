@@ -1,23 +1,57 @@
 # DataAPIExample
 
-Programa de console que mostra a *data API* do PascalRAL 2.0 (`TRALDBCrudModule`, pacote `RALDBPackage` mais o link do seu componente de acesso): REST pronto sobre tabelas, sem escrever rota nem `SELECT`. Veja a página [Recursos REST sobre tabelas](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/dbware-recursos) da wiki.
+Uma **data API** é REST pronto sobre tabelas: o cliente lista, lê, insere, troca, altera e apaga registros por HTTP sem você escrever rota nem `SELECT`. O `TRALDBCrudModule` (pacote `RALDBPackage` mais o do seu acesso a dados) gera todo o SQL com parâmetros e confere cada nome da URL contra o catálogo do banco. Use quando uma tabela deve virar uma API com filtros, ordenação, paginação e controle de concorrência. O básico de um servidor está em [ConsoleApplication](../ConsoleApplication).
 
-O programa cria, ao lado do executável, o banco SQLite `produtos.db` (se ele ainda não existir) com a tabela `produtos` (`id`, `nome`, `preco`, `estoque`, `versao`) e sobe o servidor na porta 8000 com dois recursos:
+O programa cria, ao lado do executável, o banco SQLite `produtos.db` (se ainda não existir) com a tabela `produtos` (`id`, `nome`, `preco`, `estoque`, `versao`) e sobe o servidor na porta 8000.
 
-| rota | o que é |
-|---|---|
-| `/produtos` | todos os verbos; `versao` é o `VersionField` (vira o ETag) |
-| `/baratos` | só leitura; `BaseFilter` `preco < 10` e só as colunas `id`, `nome` e `preco` |
+## Passo a passo
 
-O mesmo servidor tem um `TRALSwaggerModule` (unit `RALSwaggerModule`, pacote `RALModuleSwaggerPackage`): abra `http://127.0.0.1:8000/swagger/` para ver a Swagger UI, com o esquema (colunas, tipos, obrigatórios na escrita) de cada recurso, lido do catálogo do banco. Na partida o programa também chama `FCrud.ReadColumns(Recurso)` e imprime as colunas lidas: é o equivalente em código do verbo "Ler colunas" da IDE (preenche `Fields` e, se vazio, `KeyFields`).
+Os números são os mesmos dos comentários `// 1.` do fonte.
+
+1. O módulo DBWare guarda a conexão (driver, arquivo, pool); é ele que a data API usa. O SQL dos recursos é sempre gerado pelo módulo; o `AllowAnySQL` (padrão `False`) só vale para SQL escrito pelo cliente, que este exemplo nem aceita.
+2. O `TRALDBCrudModule` trabalha sobre esse módulo (`DBModule`); `TotalCount` faz as listas responderem `X-Total-Count`.
+3. Um recurso é uma rota sobre uma tabela. `/produtos` aceita todos os verbos; `versao` é o `VersionField`: cresce a cada escrita e vira o ETag.
+4. `ReadColumns` é o equivalente em código do verbo "Ler colunas" da IDE: preenche `Fields` a partir do catálogo.
+5. Outro recurso sobre a mesma tabela: `/baratos`, só leitura (`Operations`), só produtos com `preco < 10` (`BaseFilter`) e só algumas colunas (`Fields`).
+6. O `TRALSwaggerModule` publica a Swagger UI e o `swagger.json`, com o esquema de cada recurso lido do catálogo.
+7. `FCrud.Server` liga o módulo ao servidor.
 
 ## Como rodar
 
-1. Instale/compile os pacotes `PascalRAL`, `RALDBPackage`, `RALDBFireDACPackage`, `RALModuleSwaggerPackage` e `IndyRAL` (ver a wiki, "Instalação").
-2. Compile e execute `RALDataAPIExample.dpr`. O SQLite vai estático no FireDAC (`FireDAC.Phys.SQLiteWrapper.Stat`), sem DLL.
-3. Teste de outro terminal com os `curl` abaixo. ENTER encerra o servidor.
+Pacotes: `PascalRAL`, `RALDBPackage`, `RALDBFireDACPackage`, `RALModuleSwaggerPackage` e `IndyRAL`. Compile e execute `RALDataAPIExample.dpr`. O SQLite vai estático no FireDAC (`FireDAC.Phys.SQLiteWrapper.Stat`), sem DLL. ENTER encerra o servidor. Teste de outro terminal com os `curl` abaixo (no Windows, use o `curl.exe` do sistema).
 
-## Exemplos
+## O que aparece na tela
+
+No terminal do programa:
+
+```
+Columns read of /produtos (5):
+  id
+  nome
+  preco
+  estoque
+  versao
+RALServer running on Port 8000, database .../produtos.db
+
+  http://127.0.0.1:8000/produtos
+  http://127.0.0.1:8000/produtos/1
+  http://127.0.0.1:8000/produtos?preco_gt=10&_sort=-preco
+  http://127.0.0.1:8000/produtos?nome_cont=a&_fields=id,nome&_limit=3
+  http://127.0.0.1:8000/produtos?rql=and(gt(preco,10),lt(estoque,100))
+  http://127.0.0.1:8000/baratos
+  http://127.0.0.1:8000/swagger/   (Swagger UI)
+
+See the README.md for curl examples of every verb.
+Press ENTER to finish
+```
+
+No terminal do `curl`, `curl http://127.0.0.1:8000/baratos` responde:
+
+```
+[{"id":1,"nome":"Caneta","preco":2.5},{"id":3,"nome":"Borracha","preco":1.2},{"id":5,"nome":"Lapis","preco":0.9}]
+```
+
+## Chamadas de exemplo
 
 Listar, ler um registro, inserir, trocar, alterar e apagar:
 
@@ -67,3 +101,7 @@ curl http://127.0.0.1:8000/baratos
 curl -i -X DELETE http://127.0.0.1:8000/baratos/1           # 405
 curl -i "http://127.0.0.1:8000/produtos?senha=1"            # 400: coluna desconhecida
 ```
+
+## Depois
+
+Guias: [Recursos REST sobre tabelas](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/dbware-recursos) e [Swagger](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/swagger).

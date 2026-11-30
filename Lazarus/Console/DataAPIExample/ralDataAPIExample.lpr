@@ -69,35 +69,42 @@ begin
   vNovo := not FileExists(vArquivo);
   try
     FServer := TRALfpHttpServer.Create(nil);
+    // 1. the DBWare module holds the connection (driver, file, pool); the CRUD module
+    // below builds every SQL from the catalog, with params
     FBanco := AbrirBanco(vArquivo);
     if vNovo then
       CriarBanco(FBanco);
 
     FCrud := TRALDBCrudModule.Create(nil);
+    // 2. the data API module works over that DBWare module
     FCrud.DBModule := FBanco;
     FCrud.TotalCount := True;   // lists answer X-Total-Count
 
-    // all verbs; versao grows on every write and is the ETag
+    // 3. a resource: a route over a table, all verbs; versao grows on every write and is
+    // the ETag
     FRecurso := FCrud.Resources.AddResource('/produtos', 'produtos');
     FRecurso.VersionField := 'versao';
     FRecurso.DefaultSort := 'nome';
 
-    // code equivalent of the IDE verb "Read columns": fills Fields from the catalog
+    // 4. code equivalent of the IDE verb "Read columns": fills Fields from the catalog
     vCols := FCrud.ReadColumns(FRecurso);
     WriteLn('Columns read of ', FRecurso.Route, ' (', vCols, '):');
     for vI := 0 to FRecurso.Fields.Count - 1 do
       WriteLn('  ', FRecurso.Fields[vI]);
 
-    // read only, only the products under 10, only some columns
+    // 5. another resource over the same table: read only, only the products under 10,
+    // only some columns
     FRecurso := FCrud.Resources.AddResource('/baratos', 'produtos');
     FRecurso.Operations := [roList, roGet];
     FRecurso.BaseFilter := 'preco < 10';
     FRecurso.Fields.CommaText := 'id,nome,preco';
 
-    // Swagger UI and swagger.json, with the schemas of the resources
+    // 6. Swagger UI and swagger.json, with the schemas of the resources read from the
+    // catalog (the basics of a server are in ConsoleApplication)
     FSwagger := TRALSwaggerModule.Create(nil);
     FSwagger.Server := FServer;
 
+    // 7. link the module to the server
     FCrud.Server := FServer;
     FServer.Port := cPorta;
     FServer.Start;

@@ -1,8 +1,8 @@
 # DesfazerPreparacaoHttps
 
 Devolve a máquina ao estado de antes das preparações de HTTPS/HTTP/2 do
-`http.sys` — as que o botão **Preparar** do [`RALDemoHTTP2`](../) e do
-[`Http2Benchmark`](../../Http2Benchmark/) fazem.
+`http.sys` — as que o botão **Preparar** do
+[`Http2Benchmark`](..) (e do antigo demo `RALDemoHTTP2`, que saiu) fazem.
 
 ## Por que existe
 

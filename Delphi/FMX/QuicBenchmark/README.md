@@ -1,5 +1,7 @@
 # QuicBenchmark — cliente Android
 
+> **Cenário, não exemplo de um recurso.** O cliente Android do benchmark QUIC junta de propósito QUIC (Kwik), compressão, criptografia, rotas e banco (DAO e DBWare) num aplicativo só, para medir tudo junto. Para ver o QUIC sozinho, comece pelo [QuicExample](../../Console/QuicExample), o exemplo pequeno de console do QUIC.
+
 `KwikQuicClient` é a metade **Android** do benchmark QUIC do PascalRAL: FMX,
 engine **Kwik**, com as mesmas quatro funções do cliente de desktop.
 

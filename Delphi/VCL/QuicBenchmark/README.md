@@ -1,5 +1,7 @@
 # QuicBenchmark
 
+> **Cenário, não exemplo de um recurso.** Estes projetos juntam de propósito o servidor e o cliente QUIC, compressão, criptografia, rotas, DAO e DBWare sobre Firebird, para medir tudo junto com um benchmark. Para ver o QUIC sozinho, comece pelo [QuicExample](../../Console/QuicExample), o exemplo pequeno de console do QUIC. Estes existem para comparar QUIC e HTTP/2 (o [Http2Benchmark](../Http2Benchmark/README.md) é o mesmo teste com HTTP/2).
+
 Benchmark e teste do QUIC (RFC 9000) do PascalRAL, em três programas:
 
 | projeto | onde | o que é |

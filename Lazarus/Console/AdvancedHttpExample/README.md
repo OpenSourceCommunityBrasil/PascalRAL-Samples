@@ -1,17 +1,38 @@
 # AdvancedHttpExample
 
-> **Experimental.** O motor AdvancedHTTP (pacote `AdvancedHTTPRAL`, sobre a biblioteca AdvancedHTTPServer) exige o **FPC 3.3.1 ou mais novo**; com outro compilador a unit do motor compila vazia e este programa não compila. A biblioteca tem defeitos no Windows (trava requisições em keep-alive, perde o corpo das respostas em TLS, derruba o processo com corpo de requisição em chunks) e só um servidor pode estar ativo por processo.
+> **Experimental.** O motor AdvancedHTTP (pacote `advancedhttpral`, sobre a biblioteca [AdvancedHTTPServer](https://github.com/CynicRus/AdvancedHTTPServer)) exige o **FPC 3.3.1 ou mais novo**; com outro compilador a unit do motor compila vazia e este programa não compila. A biblioteca tem defeitos no Windows (trava requisições em keep-alive, perde o corpo das respostas em TLS, derruba o processo com corpo de requisição em chunks) e só um servidor pode estar ativo por processo.
 
-Programa de console que serve e chama HTTP com o motor AdvancedHTTP do PascalRAL 2.0. Servidor e cliente rodam no mesmo programa, que sai ao terminar.
+Um motor é a unidade que abre a porta e fala HTTP; este é um servidor HTTP em Pascal puro. Só Lazarus. Servidor e cliente rodam no mesmo programa, que sai ao terminar. O básico de um servidor está em [ConsoleApplication](../ConsoleApplication).
 
-## O que ele faz
+## Passo a passo
 
-1. Sobe um `TRALAdvancedHTTPServer` na porta 8000 com as rotas `/hello` (uma resposta simples) e `/stream` (3 pedaços, 100 ms um do outro, com `BeginStream`/`Send`).
-2. Chama as duas, uma de cada vez, com um `TRALClient` de `EngineType` `fpHTTP` (não há cliente AdvancedHTTP).
-3. Mostra as respostas; os pedaços aparecem quando chegam, com a hora de cada um.
+Os números são os mesmos dos comentários `// 1.` do fonte.
 
-Para usar HTTPS (fora do Windows), preencha `SSL.CertFile`, `SSL.KeyFile` (PEM, chave sem senha) e `SSL.Enabled := True` no servidor antes de ativá-lo, e chame uma URL `https://`.
+1. O servidor é o `TRALAdvancedHTTPServer`, na porta 8000, com as rotas `hello` e `stream`; as rotas são as de qualquer motor.
+2. `stream` responde em pedaços: `BeginStream` fixa o status e cada `Send` é um pedaço (3, com 100 ms entre eles).
+3. Não há cliente AdvancedHTTP: o `TRALClient` usa o motor `fpHTTP` (`EngineType := 'fpHTTP'`) e chama `/hello`.
+4. Um `Get` com um procedimento lê `/stream` pedaço a pedaço, conforme chega.
+
+Para HTTPS (fora do Windows), preencha `SSL.CertFile`, `SSL.KeyFile` (PEM, chave sem senha) e `SSL.Enabled := True` no servidor antes de ativá-lo e chame uma URL `https://`.
 
 ## Como rodar
 
-Com o FPC 3.3.1+, a pasta `src` da [AdvancedHTTPServer](https://github.com/CynicRus/AdvancedHTTPServer) no caminho de unidades e os pacotes `PascalRAL`, `AdvancedHTTPRAL` e `fpHTTPRAL` instalados, compile o projeto e execute.
+Com o FPC 3.3.1+, a pasta `src` da AdvancedHTTPServer no caminho de unidades (variável de ambiente `ADVANCEDHTTPSERVER`) e os pacotes `PascalRAL`, `advancedhttpral` e `fpHTTPRAL`, compile `ralAdvancedHttpExample.lpi` e execute.
+
+## O que aparece na tela
+
+```
+RALServer (AdvancedHTTP) running on Port 8000
+GET /hello -> 200 "Hello from AdvancedHTTP"
+GET /stream (pieces arrive as the server sends them):
+  got: piece 1 (...)
+  got: piece 2 (...)
+  got: piece 3 (...)
+  status 200
+```
+
+Os números entre parênteses são a hora de chegada de cada pedaço. Saída pelo formato do fonte: o exemplo não foi executado aqui (a biblioteca não foi achada pelo compilador desta máquina).
+
+## Depois
+
+Guia: [Motor AdvancedHTTP](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/motor-advancedhttp). Vizinho: [Http2Example](../Http2Example).

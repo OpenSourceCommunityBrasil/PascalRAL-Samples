@@ -41,6 +41,7 @@ procedure THandlers.Stream(ARequest: TRALRequest; AResponse: TRALResponse);
 var
   vInt: Integer;
 begin
+  // 2. a streamed answer: BeginStream commits the status, each Send is one piece
   AResponse.BeginStream(HTTP_OK, 'text/plain');
   for vInt := 1 to 3 do
   begin
@@ -71,12 +72,14 @@ begin
   FClient := TRALClient.Create(nil);
   FHandlers := THandlers.Create;
   try
+    // 1. the server is the XSocket engine; routes are as in any engine
     FServer.Port := 8000;
     FServer.CreateRoute('hello', FHandlers.Hello);
     FServer.CreateRoute('stream', FHandlers.Stream);
     FServer.Active := True;
     WriteLn('RALServer (XSocket) running on Port ', FServer.Port);
 
+    // 3. the client is the XSocket engine too
     FClient.EngineType := 'XSocket';
     FClient.BaseURL.Text := 'http://127.0.0.1:8000';
 
@@ -88,7 +91,7 @@ begin
       FreeAndNil(FResponse);
     end;
 
-    // the Indy client delivers the pieces as the server sends them
+    // 4. the Indy client delivers the pieces as the server sends them
     FClient.EngineType := 'Indy';
     WriteLn('GET /stream (pieces arrive as the server sends them):');
     FClient.Get('/stream', FHandlers.Piece, FResponse);

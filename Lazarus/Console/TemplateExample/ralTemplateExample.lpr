@@ -52,8 +52,9 @@ begin
 
     vDados := TRALTemplateMap.Create;
     try
-      // the dataset is walked by {{#produtos}}, one record at a time
+      // 1. the data is a map; a dataset in it is walked by {{#produtos}}, one record at a time
       vDados.Add('produtos', vProdutos).Add('loja', 'Loja do Exemplo');
+      // 2. render the page 'produtos' straight into the answer
       FEngine.Render(AResponse, 'produtos', [vDados]);
     finally
       vDados.Free;
@@ -69,6 +70,7 @@ var
 begin
   vDados := TRALTemplateMap.Create;
   try
+    // 3. a text rendered on the spot, with no registered template; {{nome}} escapes HTML
     vDados.Add('nome', ARequest.ParamByName('nome').AsString);
     AResponse.Answer(200, FEngine.RenderSource('Olá, {{nome}}!', [vDados]), 'text/html; charset=utf-8');
   finally
@@ -78,13 +80,15 @@ end;
 
 procedure CriarTemplates;
 begin
+  // 4. register the templates by name: a layout with blocks ($title, $content)...
   FEngine.AddTemplate('layout',
     '<!DOCTYPE html>' + sLineBreak +
     '<html><head><meta charset="utf-8"><title>{{$title}}Sem título{{/title}}</title></head>' + sLineBreak +
     '<body>{{$content}}{{/content}}</body></html>');
+  // ...a partial, included by {{>linha}}...
   FEngine.AddTemplate('linha',
     '<tr><td>{{nome}}</td><td>{{categoria}}</td><td>{{preco}}</td></tr>' + sLineBreak);
-  // the page is the block "content" of the layout; its {{$title}} replaces the layout's
+  // ...and a page: it is the block "content" of the layout; its {{$title}} replaces the layout's
   FEngine.AddTemplate('produtos',
     '{{$title}}Produtos - {{loja}}{{/title}}' + sLineBreak +
     '<h1>{{loja}}</h1>' + sLineBreak +
@@ -92,6 +96,7 @@ begin
     '{{#produtos}}{{>linha}}{{/produtos}}' +
     '{{^produtos}}<tr><td>nenhum</td></tr>{{/produtos}}' + sLineBreak +
     '</table>');
+  // 5. every page rendered with the engine goes inside this layout
   FEngine.Layout := 'layout';
 end;
 
@@ -99,6 +104,7 @@ begin
   FServer := TRALfpHttpServer.Create(nil);
   FEngine := TRALMustacheEngine.Create(nil);
   try
+    // 6. the templates are registered before the server starts
     CriarTemplates;
     FServer.CreateRoute('produtos', {$IFDEF FPC}@{$ENDIF}ProdutosReply).AllowedMethods := [amGET];
     FServer.CreateRoute('ola', {$IFDEF FPC}@{$ENDIF}OlaReply).AllowedMethods := [amGET];

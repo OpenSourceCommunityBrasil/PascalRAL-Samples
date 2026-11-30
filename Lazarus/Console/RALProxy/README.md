@@ -1,5 +1,7 @@
 # RALProxy
 
+> **Cenário, não exemplo de um recurso.** O RALProxy junta de propósito vários recursos num programa só, como se faz numa aplicação de verdade: balanceador de carga, proxy reverso, leitura de configuração no formato do NGINX, recarga sem cortar conexões, logs, HTTPS, e a instalação como serviço do Windows ou daemon do systemd. Para ver um recurso de cada vez, use os exemplos pequenos: [ProxyExample](../ProxyExample) (proxy reverso e upstream), [ServiceExample](../ServiceExample) (rodar como serviço) e [ConfigExample](../ConfigExample) (configuração externa). O RALProxy é o que se obtém juntando tudo.
+
 Um balanceador de carga e proxy reverso no modelo do NGINX, feito com o RAL 2.0
 (`RALModuleProxyPackage`: `TRALBalancer`, `TRALUpstream`, `TRALProxyConfig`).
 O mesmo arquivo de configuração roda no Windows e no Linux.

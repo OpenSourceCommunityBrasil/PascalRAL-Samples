@@ -121,14 +121,18 @@ begin
   for FIdx := 0 to 2 do
     FSquares[FIdx] := TRALTask.Create(nil);
   try
+    // 1. a task is a handler (OnExecute); what it leaves in Output the next one reads in Input
     FRead.OnExecute := FDemo.Read;
     FCount.OnExecute := FDemo.Count;
     FReport.OnExecute := FDemo.Report;
+    // 2. chain them with Next
     FRead.Next := FCount;
     FCount.Next := FReport;
+    // 3. run the first on the shared thread pool
     FRead.Run;
     FReport.WaitFor;  // the last one: the whole chain
 
+    // 4. cancel: the task sees Cancelled and stops, and OnCancel is told
     FLong.OnExecute := FDemo.Long;
     FLong.OnCancel := FDemo.Cancelled;
     FLong.Run;
@@ -138,6 +142,7 @@ begin
 
     for FIdx := 0 to 2 do
     begin
+      // 5. several at once, each with its own Input; WaitAll waits for them together
       FSquares[FIdx].OnExecute := FDemo.Square;
       FSquares[FIdx].Run(FIdx + 2);
     end;
