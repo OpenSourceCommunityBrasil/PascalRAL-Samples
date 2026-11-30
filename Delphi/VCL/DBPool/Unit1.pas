@@ -1,0 +1,44 @@
+unit Unit1;
+
+interface
+
+uses
+  System.SysUtils, System.Classes,
+  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls,
+  RALSynopseServer, RALDBModule, RALDBZeos;
+
+type
+  TForm1 = class(TForm)
+    Label1: TLabel;
+    RALSynopseServer1: TRALSynopseServer;
+    RALDBModule1: TRALDBModule;
+    procedure FormCreate(Sender: TObject);
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+{$R *.dfm}
+
+procedure TForm1.FormCreate(Sender: TObject);
+begin
+  // the pool is set on the module (PoolOptions in the Object Inspector):
+  // routes take a connection from it instead of opening one per request.
+  // 1. your database
+  RALDBModule1.Database := 'mydatabase';
+  // 2. your dbserver
+  RALDBModule1.Hostname := '192.168.0.1';
+  // 3. user and password of the db user
+  RALDBModule1.Username := 'user';
+  RALDBModule1.Password := '123456';
+  // 4. library of the database client (libpq); empty when it is in the system path
+  RALDBModule1.LibLocation := '..\lib\libpq.dll';
+  // 5. the pool: up to 20 open connections, reused between requests
+  RALDBModule1.PoolOptions.Enabled := True;
+  RALDBModule1.PoolOptions.MaxSize := 20;
+  RALSynopseServer1.Start;
+end;
+
+end.
