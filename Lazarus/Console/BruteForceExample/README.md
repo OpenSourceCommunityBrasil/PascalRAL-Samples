@@ -7,7 +7,7 @@ qualquer servidor com login Basic, Digest ou JWT.
 ## Passo a passo
 
 1. O plugin conta as senhas recusadas do endereço (quem decide se uma tentativa conta como senha errada é o próprio login, Basic, Digest ou JWT, que sabe se conferiu uma senha e a recusou) e, em `MaxTry`, passa a responder 403. O motor InProc (liga cliente e servidor no mesmo processo, sem porta) diz que o pedido
-   vem de `127.0.0.1`. O cliente RAL repete uma vez o pedido que levou 401, então cada senha errada conta duas vezes: com `MaxTry := 4`, duas senhas erradas dão 401 e a terceira já leva 403.
+   vem de `127.0.0.1`. Com `MaxTry := 3`, a terceira senha errada bloqueia o endereço: ela mesma ainda leva 401, e o pedido seguinte, mesmo com a senha certa, leva 403.
 2. Com o endereço bloqueado, todo pedido leva 403, mesmo com a senha certa: o bloqueio vale para o endereço, não para a senha.
 3. `Unblock` tira o bloqueio (sozinho ele acaba após `ExpirationTime`) e o pedido
    normal passa (200).
@@ -23,7 +23,7 @@ Pacotes: `inprocral`, `PascalRAL`, `RALPluginAuthPackage`. Compile e execute.
 ```
 password "wrong1" -> 401
 password "wrong2" -> 401
-password "wrong3" -> 403
+password "wrong3" -> 401
 password "secret" -> 403
 password "secret" -> 200
 ```

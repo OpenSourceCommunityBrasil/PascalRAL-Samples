@@ -71,10 +71,9 @@ begin
     TRALClientBasicAuth(vClient.Authentication).UserName := 'ana';
 
     // 1. The plugin counts the wrong passwords of an address and, at MaxTry,
-    //    refuses (403) everything from it. The client sends a refused (401)
-    //    request once more, so each wrong password counts twice: 4 is two.
+    //    refuses (403) everything from it: the third wrong one blocks.
     vBrute := TRALBruteForcePlugin.Create(vServer);
-    vBrute.MaxTry := 4;
+    vBrute.MaxTry := 3;
     vBrute.Server := vServer;
     vServer.Active := True;
 
