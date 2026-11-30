@@ -49,18 +49,11 @@ begin
     Auth.ClientSecret := StringRAL(Env('RAL_OIDC_CLIENT_SECRET', ''));
 
     // 2. The provider hands out a code for the user
-    try
-      if not Auth.StartDeviceFlow(Device, Error) then
-      begin
-        WriteLn('The provider refused the device flow: ', Error);
-        Exit;
-      end;
-    except
-      on E: Exception do
-      begin
-        WriteLn('The provider did not answer: ', E.Message);
-        Exit;
-      end;
+    //    (False, with the reason in Error, also when the provider does not answer)
+    if not Auth.StartDeviceFlow(Device, Error) then
+    begin
+      WriteLn('The provider refused the device flow: ', Error);
+      Exit;
     end;
     WriteLn('Open ', Device.VerificationURI, ' and type the code ', Device.UserCode);
     Flush(Output);

@@ -8,7 +8,7 @@ Precisa de um provedor OpenID de verdade, pelas variáveis de ambiente:
 - `RAL_OIDC_CLIENT_ID`, um cliente do provedor com o fluxo de dispositivo ligado;
 - `RAL_OIDC_CLIENT_SECRET`, só para cliente confidencial.
 
-Sem as duas primeiras, o programa diz o que falta e termina com código 0. Com provedor fora do ar, diz que ele não respondeu. Para testar de verdade sem conta em nuvem, suba um Keycloak local (`docker run -p 8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin quay.io/keycloak/keycloak start-dev`), crie um realm e um cliente com o fluxo de dispositivo ligado. Esse caminho não foi percorrido ao escrever este exemplo.
+Sem as duas primeiras, o programa diz o que falta e termina com código 0. Com o provedor fora do ar, o `StartDeviceFlow` devolve False e o programa mostra o motivo. Para testar de verdade sem conta em nuvem, suba um Keycloak local (`docker run -p 8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin quay.io/keycloak/keycloak start-dev`), crie um realm e um cliente com o fluxo de dispositivo ligado. Esse caminho não foi percorrido ao escrever este exemplo.
 
 ## Passo a passo
 
