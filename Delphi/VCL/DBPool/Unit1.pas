@@ -38,6 +38,10 @@ begin
   // 5. the pool: up to 20 open connections, reused between requests
   RALDBModule1.PoolOptions.Enabled := True;
   RALDBModule1.PoolOptions.MaxSize := 20;
+  // 6. a client's SQL is refused (403) until the server says which runs. For a
+  //    real server write RALDBModule1.OnValidateSQL (see the Database example);
+  //    here every statement runs, only for the demo
+  RALDBModule1.AllowAnySQL := True;
   RALSynopseServer1.Start;
 end;
 
