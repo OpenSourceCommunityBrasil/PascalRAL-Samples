@@ -34,17 +34,10 @@
       <Item>
         <PackageName Value="RALModuleObjectsPackage"/>
       </Item>
-      <Item>
-        <PackageName Value="RALModuleSwaggerPackage"/>
-      </Item>
     </RequiredPackages>
     <Units>
       <Unit>
         <Filename Value="ralobjectsexample.lpr"/>
-        <IsPartOfProject Value="True"/>
-      </Unit>
-      <Unit>
-        <Filename Value="Objetos.Exemplo.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>
