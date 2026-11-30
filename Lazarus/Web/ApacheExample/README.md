@@ -1,8 +1,19 @@
 # ralapacheexample
 
-Um modulo do **Apache 2.4** com o RAL 2.0 (`TRALWebBrokerServer` sobre o
-`custapache24` do fcl-web). O Apache carrega a biblioteca uma vez; o servidor fica
-ativo enquanto ela estiver carregada.
+Um módulo do **Apache 2.4** é uma biblioteca que o Apache carrega uma vez e chama a cada pedido. Com o `TRALWebBrokerServer` (sobre o `custapache24` do fcl-web, a ponte do FPC para o Apache), o servidor do RAL fica ativo enquanto a biblioteca estiver carregada. Use para hospedar a API no Apache. Só Lazarus. O básico de um servidor está em [ConsoleApplication](../../Console/ConsoleApplication).
+
+## Passo a passo
+
+Os números são os mesmos dos comentários `// 1.` do fonte.
+
+1. Um `TRALWebBrokerServer` por biblioteca, ativo do carregamento até a descarga.
+2. As rotas são as de qualquer motor: aqui `/ping` responde `pong`.
+3. `Active := True`.
+4. `RALApacheStart(ral_module, 'ral_module', 'ral-handler')` registra o módulo e o nome do handler no Apache.
+
+## Como rodar
+
+Pacotes: `PascalRAL` e `webbrokerral`. Compile a biblioteca `ralapacheexample.lpi` (no Linux ela precisa de código relocável, `-Cg`, já ligado no projeto) e, no `httpd.conf`:
 
 ```apache
 LoadModule ral_module /caminho/libralapacheexample.so
@@ -11,9 +22,12 @@ LoadModule ral_module /caminho/libralapacheexample.so
 </Location>
 ```
 
-Depois `http://localhost/ral/ping`. No Linux a biblioteca precisa de codigo
-relocavel (`-Cg`, ja ligado no projeto).
+Reinicie o Apache e abra `http://localhost/ral/ping` (ou `curl http://localhost/ral/ping`).
 
-Pacotes: `PascalRAL` e `webbrokerral`.
+## O que aparece na tela
 
-Guia: [IIS e Apache](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/iis-apache).
+Não rodou aqui (precisa do Apache). Pelo fonte, `/ping` responde o texto `pong`.
+
+## Depois
+
+Guia: [IIS e Apache](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/iis-apache). Vizinho: [RALISAPIExample](../../../Delphi/Web/ISAPIExample) (a extensão ISAPI, em Delphi).

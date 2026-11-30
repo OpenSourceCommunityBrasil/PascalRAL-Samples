@@ -34,8 +34,13 @@ exports
 
 begin
   gApp := TApp.Create;
+  // 1. one server per library, active while the library stays loaded (the basics of a
+  // server are in ConsoleApplication)
   gServer := TRALWebBrokerServer.Create(nil);
+  // 2. routes as in any engine
   gServer.CreateRoute('ping', @gApp.Ping);
+  // 3. activate
   gServer.Active := True;
+  // 4. register the module and its handler name with Apache
   RALApacheStart(ral_module, 'ral_module', 'ral-handler');
 end.
