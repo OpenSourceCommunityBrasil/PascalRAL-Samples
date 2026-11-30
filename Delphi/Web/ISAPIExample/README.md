@@ -13,11 +13,24 @@ Os números são os mesmos dos comentários `// 1.` do fonte.
 
 ## Como rodar
 
-Pacotes: `PascalRAL` e `WebBrokerRAL`. Compile a DLL `RALISAPIExample.dpr`. No IIS: em *ISAPI and CGI Restrictions* libere a DLL, crie um *Handler Mapping* do tipo `ISAPI-dll` que a execute e abra `http://localhost/ral/RALISAPIExample.dll/ping`.
+Pacotes: `PascalRAL` e `WebBrokerRAL`. Compile a DLL `RALISAPIExample.dpr`. No IIS (recursos *Extensões ISAPI* e *Filtros ISAPI* ligados): em *ISAPI and CGI Restrictions* libere a DLL, dê permissão de execução ao *Handler Mapping* `ISAPI-dll` da aplicação e abra `http://localhost/ral/RALISAPIExample.dll/ping`.
 
 ## O que aparece na tela
 
-Não rodou aqui (precisa do IIS). Pelo fonte, `/ping` responde `pong` (texto) e `/echo?x=1` com o corpo `ola` responde `1 ola`, com o cabeçalho `X-Reply: r-<valor de X-Test>`.
+Rodado no IIS 10 do Windows 10, com a DLL do Delphi 13 Win64 na aplicação `/ral` (pool sem código gerenciado) e a Win32 em `/ral32` (pool com *Enable 32-Bit Applications*). As duas respondem igual; a saída abaixo é a da Win64, pelo `Invoke-WebRequest`:
+
+```text
+> GET http://localhost/ral/RALISAPIExample.dll/ping
+200 OK  Content-Type: text/plain; charset=utf-8  X-Reply:
+  corpo: pong
+> POST http://localhost/ral/RALISAPIExample.dll/echo?x=1  (corpo 'ola', X-Test: abc)
+200 OK  Content-Type: text/plain; charset=utf-8  X-Reply: r-abc
+  corpo: 1 ola
+> GET http://localhost/ral/RALISAPIExample.dll/nada
+404 Not Found
+```
+
+Parar o pool (descarregar a DLL) não deixa erro no log de eventos.
 
 O mesmo servidor vira módulo do Apache 2.4 trocando `Web.Win.ISAPIApp` por `Web.ApacheApp` + `Web.HTTPD24Impl`.
 
