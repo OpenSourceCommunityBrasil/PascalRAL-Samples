@@ -34,7 +34,7 @@ object fPrincipal: TfPrincipal
     BaseURL.Strings = (
       'http://127.0.0.1:8000'
     )
-    EngineType = '%s'
+    EngineType = 'fpHTTP'
     Namespace = 'urn:calc'
     ServicePath = '/calc'
     Operations = <

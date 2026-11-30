@@ -1,6 +1,6 @@
 # ChatWhatsAppWebExample
 
-WhatsApp **sem API oficial** com o `TRALChatWhatsAppWeb`: a aplicação entra como um aparelho vinculado de um número comum, pelo mesmo protocolo do WhatsApp Web, pareia por QR ou por código e responde ao texto que recebe. Não precisa de servidor público.
+WhatsApp **sem API oficial** com o `TRALChatWhatsAppWeb`: a aplicação entra como um *aparelho vinculado* (os "Aparelhos conectados" do WhatsApp: o aplicativo do celular continua sendo o principal e autoriza outros) de um número comum, pelo mesmo protocolo do WhatsApp Web, pareia (vincula o aparelho ao número) por QR ou por código e responde ao texto que recebe. Não precisa de servidor público.
 
 > [!CAUTION]
 > **Aviso de banimento.** Isto **não usa a API oficial do WhatsApp** e viola os termos dele: o número **pode ser banido** (mais ainda com envio em massa) e o protocolo **muda sem aviso**. Use um **número de teste, nunca o principal**, e mande poucas mensagens. O programa mostra este aviso na tela ao iniciar e só conecta com `RAL_WAWEB_TEST=yes`, que diz que o número é de teste. Para produção prefira a API oficial ou um gateway.
@@ -11,16 +11,16 @@ Um número de teste com WhatsApp em um celular. `RAL_WAWEB_TEST=yes` libera a co
 
 ## Passo a passo
 
-1. O robô recebe a mensagem em `OnMessage` e responde com `Bot.Reply`; `Bot.PersistFile` guarda a sessão, e a próxima execução não pede novo pareamento.
+1. O robô recebe a mensagem em `OnMessage` e responde com `Bot.Reply`; `Bot.PersistFile` guarda o estado do robô (as sessões de conversa) no arquivo `wawebsession.store`, ao lado de onde o programa roda. É esse arquivo que evita parear de novo: ele guarda as chaves do aparelho vinculado, então a próxima execução entra direto, sem QR nem código. Apague-o para vincular outra vez.
 2. O canal (`TRALChatWhatsAppWeb`) avisa em `OnQRCode` o texto do QR na primeira vez e em `OnLoggedIn` quando o aparelho vincula.
 3. `Active := True`: uma thread conecta, faz o handshake e fica esperando o pareamento.
-4. Pelo código: `RequestPairingCode(telefone)` enquanto o estado é `cwsPairing` devolve 8 caracteres, que você digita no celular em *Aparelhos conectados > Conectar com número de telefone*. Pelo QR: escaneie em *Aparelhos conectados > Conectar um aparelho*.
+4. Pelo código: `RequestPairingCode(telefone)` enquanto o estado é `cwsPairing` (o estado do canal à espera do pareamento; `cws` vem de *channel WhatsApp state*) devolve 8 caracteres, que você digita no celular em *Aparelhos conectados > Conectar com número de telefone*. O QR é o desenho que o celular escaneia no lugar do código; `OnQRCode` entrega só o texto dele, e você o desenha com qualquer biblioteca de QR. Pelo QR: escaneie em *Aparelhos conectados > Conectar um aparelho*.
 
-O resto (o robô, as rotas) está em `ChatBotExample`. Cada mensagem recebida é devolvida com "You said ...".
+O resto (o robô, as rotas) está em [ChatBotExample](../ChatBotExample). Cada mensagem recebida é devolvida com "You said ...".
 
 ## Como rodar
 
-Pacotes: `RALModuleChatPackage`, `RALModuleChatWhatsAppWebPackage` (que traz `RALNetPackage`, `RALModuleWebSocketPackage`, `RALCryptoCurvesPackage` e `RALModuleProtobufPackage`) e `PascalRAL`. Com OpenSSL ao lado do executável. Compile, defina as variáveis e execute.
+Pacotes: `RALModuleChatPackage`, `RALModuleChatWhatsAppWebPackage` (que traz `RALNetPackage`, `RALModuleWebSocketPackage`, `RALCryptoCurvesPackage` e `RALModuleProtobufPackage`) e `PascalRAL`. Com OpenSSL (a biblioteca de criptografia que o RAL carrega para conexões seguras) ao lado do executável. Compile, defina as variáveis e execute.
 
 ## O que aparece na tela
 
@@ -35,4 +35,4 @@ Com as variáveis, aparecem `Pairing code to type on the phone: XXXXXXXX` (ou `Q
 
 ## Depois
 
-Guia: [Chatbot no WhatsApp Web](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot-whatsapp-web). Alternativas: `ChatGatewayExample` e a API oficial.
+Guia: [Chatbot no WhatsApp Web](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot-whatsapp-web). Alternativas: [ChatGatewayExample](../ChatGatewayExample) e a API oficial.

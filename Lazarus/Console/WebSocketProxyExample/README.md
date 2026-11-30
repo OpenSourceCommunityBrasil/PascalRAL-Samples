@@ -1,6 +1,6 @@
 # WebSocketProxyExample
 
-Um cliente WebSocket (`TRALWebSocketClient`) que sai por um proxy: HTTP (`CONNECT`) ou SOCKS5, com ou sem usuário e senha. Use quando a rede só deixa a aplicação chegar ao servidor por um proxy.
+Um cliente WebSocket (`TRALWebSocketClient`, uma conexão que fica aberta nos dois sentidos) que sai por um proxy (um servidor intermediário pelo qual a rede obriga a passar): HTTP (`CONNECT`, o pedido que manda o proxy abrir um túnel até o destino) ou SOCKS5 (outro protocolo de proxy, que repassa qualquer conexão TCP), com ou sem usuário e senha. Use quando a rede só deixa a aplicação chegar ao servidor por um proxy.
 
 ## Passo a passo
 
@@ -11,8 +11,8 @@ Sem `RAL_PROXY` o exemplo diz o que falta e termina com código 0.
 
 ## Como rodar
 
-1. Rode antes o exemplo `WebSocketExample` (servidor em `ws://127.0.0.1:8090/ws/echo`); outro servidor vai em `RAL_WS_URL`.
-2. Defina `RAL_PROXY`, por exemplo `http://127.0.0.1:3128`, `http://usuario:senha@proxy:3128` ou `socks5://127.0.0.1:1080`.
+1. Rode antes o exemplo [WebSocketExample](../WebSocketExample) (servidor em `ws://127.0.0.1:8090/ws/echo`); outro servidor vai em `RAL_WS_URL`.
+2. Se você não tem um proxy para testar, suba um local: `squid` (proxy HTTP, porta 3128) ou, para SOCKS5, `ssh -D 1080 localhost` (o SSH vira um proxy SOCKS5 na porta 1080). Defina `RAL_PROXY`, por exemplo `http://127.0.0.1:3128`, `http://usuario:senha@proxy:3128` ou `socks5://127.0.0.1:1080`.
 3. Pacotes: `PascalRAL`, `RALNetPackage` e `RALModuleWebSocketPackage` (`ralnetpackage` e `ralmodulewebsocketpackage` no Lazarus). Compile e execute.
 
 ## O que aparece na tela

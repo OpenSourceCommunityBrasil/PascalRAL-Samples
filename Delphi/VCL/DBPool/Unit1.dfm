@@ -38,7 +38,6 @@ object Form1: TForm1
     PoolOptions.Enabled = True
     PoolOptions.MaxSize = 20
     Port = 0
-    Username = 'postgres'
     Left = 144
     Top = 88
   end

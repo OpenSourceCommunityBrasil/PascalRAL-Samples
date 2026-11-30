@@ -61,8 +61,6 @@ object Form1: TForm1
     PoolOptions.Enabled = True
     PoolOptions.MaxSize = 20
     Port = 0
-    Username = 'postgres'
-    LibLocation = 'D:\IDE\lazarus\4.2\lazarus\D:\IDE\lazarus\4.2\lazarus\'
     Left = 216
     Top = 24
   end

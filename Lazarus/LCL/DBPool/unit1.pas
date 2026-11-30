@@ -41,7 +41,7 @@ begin
   RALDBModule1.Database := 'mydatabase';
   // your dbserver
   RALDBModule1.Hostname := '192.168.0.1';
-  // password of the db user
+  // password and username of the db user (set here only: the designer holds neither)
   RALDBModule1.Password := '123456';
   // port of the dbserver
   RALDBModule1.Port := 0;

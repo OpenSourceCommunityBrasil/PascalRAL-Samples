@@ -30,7 +30,7 @@ begin
   RALDBModule1.Database := 'mydatabase';
   // 2. your dbserver
   RALDBModule1.Hostname := '192.168.0.1';
-  // 3. user and password of the db user
+  // 3. user and password of the db user (set here only: the designer holds neither)
   RALDBModule1.Username := 'user';
   RALDBModule1.Password := '123456';
   // 4. library of the database client (libpq); empty when it is in the system path
