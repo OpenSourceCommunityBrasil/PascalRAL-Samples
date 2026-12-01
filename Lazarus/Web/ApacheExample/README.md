@@ -26,7 +26,7 @@ Reinicie o Apache e abra `http://localhost/ral/ping` (ou `curl http://localhost/
 
 ## O que aparece na tela
 
-Rodado no Apache 2.4.71 Win64 (Apache Lounge) do Windows 10, com a biblioteca compilada pelo FPC 3.3.1 Win64 e carregada por `LoadModule ral_module C:/.../ralapacheexample.dll`, `Listen 8088`:
+Rodado no Apache 2.4.71 Win64 (Apache Lounge) do Windows 10, com a biblioteca compilada pelo FPC 3.2.3 (Lazarus 4.2) e pelo FPC 3.3.1, ambos Win64, e carregada por `LoadModule ral_module C:/.../ralapacheexample.dll`, `Listen 8088`:
 
 ```text
 > GET http://localhost:8088/ral/ping
@@ -38,9 +38,9 @@ Rodado no Apache 2.4.71 Win64 (Apache Lounge) do Windows 10, com a biblioteca co
 POST /ral/ping com 100 KB -> 200 pong
 ```
 
-Nenhum processo filho do Apache caiu durante o teste.
+A saída é a mesma com os dois compiladores, e nenhum processo filho do Apache caiu durante o teste.
 
-Com o FPC 3.2.x a biblioteca compila, mas todo pedido derruba o filho do Apache: o `custapache24` do fcl-web 3.2 não passa o método do pedido ao `TRequest` (`EHTTP: No REQUEST_METHOD passed from server.`), o que o FPC 3.3.1 já corrige. No Windows o lazbuild grava a biblioteca como `ralapacheexample.exe`: é a DLL, renomeie para `.dll` antes do `LoadModule`. O Apache e o FPC têm de ser da mesma arquitetura (o Apache Lounge Win64 pede o FPC `x86_64-win64`).
+O Apache e o FPC têm de ser da mesma arquitetura (o Apache Lounge Win64 pede o FPC `x86_64-win64`).
 
 ## Depois
 
