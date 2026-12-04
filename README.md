@@ -34,6 +34,7 @@ Na tabela, **D** = Delphi e **L** = Lazarus.
 | `VCL/Basic Client`, `FMX/Basic Client`, `LCL/Basic Client` | D L | cliente num formulário | [cliente](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/cliente) |
 | `Console/URIParams` | D L | parâmetros no caminho da rota | [rotas](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/rotas) |
 | `Console/InProcTestExample` | D L | servidor e cliente no mesmo processo, sem porta (testes) | [testes-em-memoria](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/testes-em-memoria) |
+| `Console/DpmExample` | D | o RAL pelo Delphi Package Manager: as referências do DPM no `.dproj`, nada instalado na IDE | [instalacao-dpm](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/instalacao-dpm) |
 
 ## Recursos
 
