@@ -17,9 +17,12 @@ uses
 // arrive.
 //
 // To serve HTTPS instead, before Active := True:
-//   FServer.SSL.CertFile := 'cert.pem';
-//   FServer.SSL.KeyFile := 'key.pem';      // PEM, without a password
-//   FServer.SSL.Enabled := True;
+//   a TRALSSLPlugin on the server (unit RALSSLPlugin, package RALPluginSSLPackage):
+//     Tls := TRALSSLPlugin.Create(nil);
+//     Tls.CertFile := 'cert.pem';
+//     Tls.KeyFile := 'key.pem';
+//     Tls.Server := FServer;
+//   The engine's own SSL properties are not read: no plugin, no https.
 // and call https://localhost:<port> (OpenSSL 3 must be found at run time).
 
 type

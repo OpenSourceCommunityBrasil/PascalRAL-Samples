@@ -9,7 +9,7 @@ Uma caixa de correio servida por POP3. O `TRALMailStore` guarda as mensagens num
 3. Ligue o `TRALPOP3Server` ao armazenamento (`POP3.Store`), cadastre o usuário (`Users.Add('ana=secret')`) e escolha a porta (1110, ou `RAL_POP3_PORT`). Sem TLS, o login em texto puro só vale com `AllowPlainAuthWithoutTLS := True`, que é só para esta demonstração.
 4. `POP3.Active := True` e o servidor fica escutando até você apertar Ctrl+C.
 
-O resto de um programa de console está em [ConsoleApplication](../ConsoleApplication). TLS é a criptografia da conexão, que no RAL usa a biblioteca OpenSSL (instalada ao lado do executável ou no sistema). Sem TLS o exemplo não precisa de OpenSSL; em uso real preencha `POP3.SSL.CertFile`/`KeyFile` e `SSL.Enabled`. A porta 995 (POP3 sobre TLS) só abre se `POP3.TLSPort` for diferente de zero; no código do exemplo ele é 0, então só a porta 1110 escuta.
+O resto de um programa de console está em [ConsoleApplication](../ConsoleApplication). TLS é a criptografia da conexão, que no RAL usa a biblioteca OpenSSL (instalada ao lado do executável ou no sistema). Sem TLS o exemplo não precisa de OpenSSL; em uso real ligue um `TRALSSLPlugin` (`CertFile`/`KeyFile`) ao `POP3`. A porta 995 (POP3 sobre TLS) só abre se `POP3.TLSPort` for diferente de zero; no código do exemplo ele é 0, então só a porta 1110 escuta.
 
 ## Como rodar
 

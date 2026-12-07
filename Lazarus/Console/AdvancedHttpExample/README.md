@@ -13,7 +13,7 @@ Os números são os mesmos dos comentários `// 1.` do fonte.
 3. Não há cliente AdvancedHTTP: o `TRALClient` usa o motor `fpHTTP` (`EngineType := 'fpHTTP'`) e chama `/hello`.
 4. Um `Get` com um procedimento lê `/stream` pedaço a pedaço, conforme chega.
 
-Para HTTPS (fora do Windows), preencha `SSL.CertFile`, `SSL.KeyFile` (PEM, chave sem senha) e `SSL.Enabled := True` no servidor antes de ativá-lo e chame uma URL `https://`.
+Para HTTPS (fora do Windows), ligue um `TRALSSLPlugin` (`CertFile`, `KeyFile`, PEM, chave sem senha) ao servidor antes de ativá-lo; o `SSL` do motor não é lido e chame uma URL `https://`.
 
 ## Como rodar
 

@@ -14,7 +14,7 @@ uses
 // The mail store keeps the messages in a folder; the POP3 server hands them to
 // any POP3 client (run POP3ClientExample against it). The port comes from
 // RAL_POP3_PORT (default 1110). No TLS, so no OpenSSL is needed; in real use
-// fill POP3.SSL.CertFile/KeyFile and set POP3.SSL.Enabled.
+// put a TRALSSLPlugin (CertFile/KeyFile) on POP3.
 
 var
   Store: TRALMailStore;

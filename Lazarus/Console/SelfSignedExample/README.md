@@ -12,7 +12,7 @@ Servidor e cliente rodam no mesmo programa (motor fpHTTP, a biblioteca HTTP) por
 
 ## Como rodar
 
-Pacotes: `fphttpral`, `PascalRAL` e `RALPluginTLSPackage`. O motor precisa das bibliotecas OpenSSL para servir e chamar https (no Linux, as do sistema; no Windows, as DLLs da pasta `external`). Compile e execute.
+Pacotes: `fphttpral`, `PascalRAL` e `RALPluginTLSPackage` (que traz `RALPluginSSLPackage` e `RALNetPackage`, o TLS do RAL, que serve o https em qualquer motor). O motor precisa das bibliotecas OpenSSL para servir e chamar https (no Linux, as do sistema; no Windows, as DLLs da pasta `external`). Compile e execute.
 
 ## O que aparece na tela
 

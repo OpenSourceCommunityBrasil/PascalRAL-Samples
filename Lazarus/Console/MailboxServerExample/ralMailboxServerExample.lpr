@@ -15,8 +15,8 @@ uses
 // the user before the @, kept by a TRALMailStore in a folder; a TRALIMAPServer
 // serves those mailboxes. Ports: RAL_SMTP_PORT (default 2525) and RAL_IMAP_PORT
 // (default 1143). Read the mailbox with IMAPClientExample or any mail program.
-// No TLS, so no OpenSSL is needed; in real use fill SSL.CertFile/KeyFile and set
-// SSL.Enabled on both servers (ports 465/993 open too).
+// No TLS, so no OpenSSL is needed; in real use put a TRALSSLPlugin (CertFile/KeyFile)
+// on both servers (ports 465/993 open too).
 
 var
   GStore: TRALMailStore;

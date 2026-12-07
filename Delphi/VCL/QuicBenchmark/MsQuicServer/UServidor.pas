@@ -24,7 +24,7 @@ uses
 
   RALTypes, RALConsts, RALMIMETypes, RALServer, RALRequest, RALResponse,
   RALParams, RALCompress, RALCompressZLib, RALCripto, RALCriptoAES, RALContent,
-  RALMsQuicServer,
+  RALMsQuicServer, RALSSLPlugin,
   { os storages so' existem no executavel que os liga - sem RALStorageBIN o
     DBWare responde "Storage 1 not declared in uses" a todo opensql }
   RALStorage, RALStorageBIN, RALStorageJSON,
@@ -72,6 +72,7 @@ type
     procedure tmContadoresTimer(Sender: TObject);
   private
     FServer: TRALMsQuicServer;
+    FTLS: TRALSSLPlugin;
     FCompress: TRALCompressPlugin;
     FCripto: TRALCriptoPlugin;
     FConnDAO: TRALFDConnection;
@@ -235,8 +236,9 @@ procedure TfServidor.AplicarConfiguracao;
 begin
   FServer.Port := StrToIntDef(edPorta.Text, PORTA_PADRAO);
   FServer.PoolCount := StrToIntDef(edPool.Text, 1);
-  FServer.SSL.CertificateFile := edCert.Text;
-  FServer.SSL.PrivateKeyFile := edChave.Text;
+  { o certificado do QUIC e' do plugin TLS: o SSL do motor nao e' lido }
+  FTLS.CertFile := edCert.Text;
+  FTLS.KeyFile := edChave.Text;
   { Desde o RAL 2.0 compressao e cifra do servidor sao plugins. O plugin
     decide a compressao da resposta quando CompressType nao e' ctNone; com
     ctNone quem decide e' o Accept-Encoding do cliente. }
@@ -263,6 +265,8 @@ begin
   if FServer = nil then
   begin
     FServer := TRALMsQuicServer.Create(Self);
+    FTLS := TRALSSLPlugin.Create(Self);
+    FTLS.Server := FServer;
     FCompress := TRALCompressPlugin.Create(Self);
     FCompress.Server := FServer;
     FCripto := TRALCriptoPlugin.Create(Self);

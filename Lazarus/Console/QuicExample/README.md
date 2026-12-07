@@ -11,7 +11,7 @@
 
 ## Como rodar
 
-Pacotes: `PascalRAL`, `MsQuicRAL` e `RALPluginTLSPackage` (no Lazarus: `PascalRAL`, `msquicral` e `RALPluginTLSPackage`). As bibliotecas testadas estão no branch `external` do repositório, na pasta `msquic`. Compile e execute:
+Pacotes: `PascalRAL`, `MsQuicRAL` e `RALPluginTLSPackage` (que traz `RALPluginSSLPackage` e `RALNetPackage`; no Lazarus: `PascalRAL`, `msquicral` e `RALPluginTLSPackage`). As bibliotecas testadas estão no branch `external` do repositório, na pasta `msquic`. Compile e execute:
 
 ```
 RAL_MSQUIC_LIB=/caminho/libmsquic.so.2 ./ralQuicExample

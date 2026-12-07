@@ -12,7 +12,7 @@ Os números são os mesmos dos comentários `// 1.` do fonte.
 4. `ProtocolVersion` da resposta diz o que foi negociado: `rhv2` é HTTP/2.
 5. Um `Get` com um procedimento (`Piece`) lê a resposta pedaço a pedaço, conforme chega.
 
-Para HTTP/2 com TLS (**h2**), preencha `SSL.CertFile`, `SSL.KeyFile` e `SSL.Enabled := True` no servidor antes de ativá-lo (comentário no fonte) e chame uma URL `https://`.
+Para HTTP/2 com TLS (**h2**), ligue um `TRALSSLPlugin` (`CertFile`, `KeyFile`) ao servidor antes de ativá-lo; o `SSL` do motor não é lido (comentário no fonte) e chame uma URL `https://`.
 
 ## Como rodar
 

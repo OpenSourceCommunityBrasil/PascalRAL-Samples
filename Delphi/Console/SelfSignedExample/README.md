@@ -12,7 +12,7 @@ Servidor e cliente rodam no mesmo programa (motor Indy, a biblioteca HTTP) porqu
 
 ## Como rodar
 
-Pacotes: `IndyRAL`, `PascalRAL` e `RALPluginTLSPackage`. O motor precisa das bibliotecas OpenSSL para servir e chamar https (no Linux, as do sistema; no Windows, as DLLs da pasta `external`). Compile e execute.
+Pacotes: `IndyRAL`, `PascalRAL` e `RALPluginTLSPackage` (que traz `RALPluginSSLPackage` e `RALNetPackage`, o TLS do RAL, que serve o https em qualquer motor). O motor precisa das bibliotecas OpenSSL para servir e chamar https (no Linux, as do sistema; no Windows, as DLLs da pasta `external`). Compile e execute.
 
 ## O que aparece na tela
 

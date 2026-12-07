@@ -11,7 +11,7 @@ Os números são os mesmos dos comentários `// 1.` do fonte.
 3. O cliente também é XSocket (`EngineType := 'XSocket'`) e chama `/hello`.
 4. O cliente XSocket entrega o corpo inteiro no fim e não faz fluxo; por isso `/stream` é lido com o cliente `Indy`, que entrega os pedaços conforme chegam.
 
-Para HTTPS, preencha `SSL.CertFile`, `SSL.KeyFile` (PEM, chave sem senha) e `SSL.Enabled := True` no servidor antes de ativá-lo (comentário no fonte) e chame uma URL `https://`; o OpenSSL 3 precisa ser achado ao rodar. O cliente XSocket não confere o certificado do servidor.
+Para HTTPS, ligue um `TRALSSLPlugin` (`CertFile`, `KeyFile`, PEM, chave sem senha) ao servidor antes de ativá-lo; o `SSL` do motor não é lido (comentário no fonte) e chame uma URL `https://`; o OpenSSL 3 precisa ser achado ao rodar. O cliente XSocket não confere o certificado do servidor.
 
 ## Como rodar
 

@@ -18,9 +18,12 @@ uses
 // program, calls both over cleartext HTTP/2 (h2c, prior knowledge).
 //
 // To serve HTTP/2 over TLS instead (h2), before Active := True:
-//   FServer.SSL.CertFile := 'cert.pem';
-//   FServer.SSL.KeyFile := 'key.pem';
-//   FServer.SSL.Enabled := True;
+//   a TRALSSLPlugin on the server (unit RALSSLPlugin, package RALPluginSSLPackage):
+//     Tls := TRALSSLPlugin.Create(nil);
+//     Tls.CertFile := 'cert.pem';
+//     Tls.KeyFile := 'key.pem';
+//     Tls.Server := FServer;
+//   The engine's own SSL properties are not read: no plugin, no https.
 // and call https://localhost:<port> from the client.
 
 type
