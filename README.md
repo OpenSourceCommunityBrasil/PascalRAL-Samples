@@ -157,6 +157,7 @@ Na tabela, **D** = Delphi e **L** = Lazarus.
 | `Console/MailRestExample` | D L | e-mail por HTTP | [email-rest](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/email-rest) |
 | `Console/SMIMEExample` | D L | S/MIME: assinar e cifrar | [email-smime](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/email-smime) |
 | `Console/OpenPGPExample` | D L | OpenPGP: assinar e cifrar | [email-openpgp](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/email-openpgp) |
+| `Console/OpenPGPPQExample` | D L | OpenPGP pós-quântico (chave v6, ML-DSA e ML-KEM) | [email-openpgp](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/email-openpgp) |
 | `Console/ChatBotExample` | D L | bot de chat: webhook e um comando | [chatbot](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot) |
 | `Console/ChatTelegramExample` | D L | bot no Telegram | [chatbot-telegram](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot-telegram) |
 | `Console/ChatWhatsAppExample` | D L | bot no WhatsApp (Cloud API) com modelo | [chatbot-whatsapp](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/chatbot-whatsapp) |
