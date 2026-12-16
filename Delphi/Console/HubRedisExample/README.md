@@ -50,4 +50,4 @@ O evento da 8001 chegou à sonda da 8002 pelo Redis. Se o Redis não confirma a 
 
 ## Depois
 
-Guia: [Hubs](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/hubs), seção "Vários servidores: o backplane", e [Redis](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/redis). O cliente Redis simples: [RedisExample](../RedisExample); o mesmo pelo MQTT: [HubMQTTExample](../HubMQTTExample).
+Guia: [Hubs](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/hubs), seção "Vários servidores: o backplane", e [Redis](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/redis). O cliente Redis simples: [RedisExample](../RedisExample); com Redis em alta disponibilidade (Sentinel), o `Client` do backplane aponta para um `TRALRedisClient` ligado a um `TRALRedisSentinel` ([RedisSentinelExample](../RedisSentinelExample)); o mesmo pelo MQTT: [HubMQTTExample](../HubMQTTExample).
