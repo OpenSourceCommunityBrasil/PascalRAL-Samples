@@ -1,0 +1,7 @@
+object DMMetodos: TDMMetodos
+  OldCreateOrder = False
+  Height = 150
+  HorizontalOffset = 300
+  VerticalOffset = 200
+  Width = 200
+end

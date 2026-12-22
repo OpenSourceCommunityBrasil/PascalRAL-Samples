@@ -1,0 +1,28 @@
+object DMMetodos: TDMMetodos
+  OldCreateOrder = False
+  Encoding = esUtf8
+  Height = 150
+  HorizontalOffset = 300
+  VerticalOffset = 200
+  Width = 200
+  object Eventos: TDWServerEvents
+    IgnoreInvalidParams = False
+    Events = <    
+      item
+        DWParams = <        
+          item
+            TypeObject = toParam
+            ObjectDirection = odIN
+            ObjectValue = ovString
+            ParamName = 'nome'
+            Encoded = True
+          end>
+        JsonMode = jmPureJSON
+        Name = 'ola'
+        EventName = 'ola'
+        OnReplyEvent = EventosEventsolaReplyEvent
+      end>
+    Left = 72
+    Top = 40
+  end
+end

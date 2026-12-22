@@ -1,0 +1,30 @@
+object FormPrincipal: TFormPrincipal
+  Left = 300
+  Height = 120
+  Top = 200
+  Width = 260
+  Caption = 'Servidor Ola'
+  ClientHeight = 120
+  ClientWidth = 260
+  OnCreate = FormCreate
+  object BtnLigar: TButton
+    Left = 24
+    Height = 32
+    Top = 24
+    Width = 120
+    Caption = 'Ligar/desligar'
+    OnClick = BtnLigarClick
+    TabOrder = 0
+  end
+  object Servidor: TRESTServicePooler
+    Active = False
+    CORS = True
+    CORS_CustomHeaders.Strings = (
+      'Access-Control-Allow-Origin=*'
+    )
+    ServicePort = 8082
+    ProxyOptions.Port = 8888
+    Left = 168
+    Top = 24
+  end
+end
