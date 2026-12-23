@@ -1,0 +1,19 @@
+object DMCliente: TDMCliente
+  OldCreateOrder = False
+  Height = 150
+  HorizontalOffset = 300
+  VerticalOffset = 200
+  Width = 200
+  object RESTDWIdClientPooler1: TRALClient
+    Left = 40
+    Top = 40
+    BaseURL.Strings = (
+      'http://localhost:8082'
+    )
+    Authentication = RESTDWIdClientPooler1Auth
+  end
+  object RESTDWIdClientPooler1Auth: TRALClientBasicAuth
+    UserName = 'maria'
+    Password = 'segredo'
+  end
+end
