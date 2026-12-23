@@ -80,8 +80,7 @@ begin
       Flush(Output);
       Queue.Active := True;
       I := 0;
-      while ((Queue.Count(jsReady) > 0) or (Queue.Count(jsLeased) > 0) or
-             (Queue.RunningCount > 0)) and (I < 100) do
+      while (Queue.Pending > 0) and (I < 100) do
       begin
         Sleep(100);
         Inc(I);

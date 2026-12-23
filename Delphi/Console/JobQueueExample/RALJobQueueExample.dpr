@@ -125,8 +125,7 @@ begin
   // 5. Active starts the workers; wait until nothing is ready or running
   FQueue.Active := True;
   vWait := 0;
-  while (vWait < 200) and ((FQueue.Count(jsReady) + FQueue.Count(jsLeased) > 0) or
-    (FQueue.RunningCount > 0)) do
+  while (vWait < 200) and (FQueue.Pending > 0) do
   begin
     Sleep(100);
     Inc(vWait);
