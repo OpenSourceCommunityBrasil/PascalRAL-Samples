@@ -6,7 +6,7 @@ uses
   {$IFDEF UNIX}
   cthreads,
   {$ENDIF}
-  Interfaces, Forms, uPrincipal, uMetodos;
+  Interfaces, Forms, uPrincipal, uMetodos, RALMigRDW;
 
 
 begin

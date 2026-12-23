@@ -16,7 +16,7 @@ Exemplos de uso do [PascalRAL](https://github.com/OpenSourceCommunityBrasil/Pasc
 - `Delphi/Console` e `Lazarus/Console`: programas de console, com o mesmo fonte nas duas IDEs
   (`.dpr` + `.dproj`, `.lpr` + `.lpi`).
 - `Delphi/VCL`, `Delphi/FMX` e `Lazarus/LCL`: formulários, para o que se configura no designer.
-- `Delphi/Web` e `Lazarus/Web`: módulos de servidor web (ISAPI, Apache).
+- `Delphi/Web` e `Lazarus/Web`: módulos de servidor web (ISAPI, Apache) e módulo web do fcl-web.
 - `ThirdParty`: aplicações de terceiros feitas com o RAL.
 
 Cada pasta tem um `README.md` com o passo a passo. Os exemplos de **recurso** mostram um
@@ -133,6 +133,7 @@ Na tabela, **D** = Delphi e **L** = Lazarus.
 | `VCL/CGI, LCL/CGI_Module` | D L | aplicação CGI | [iis-apache](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/iis-apache) |
 | `Web/ISAPIExample` | D | extensão ISAPI do IIS | [iis-apache](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/iis-apache) |
 | `Web/ApacheExample` | L | módulo do Apache 2.4 | [iis-apache](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/iis-apache) |
+| `Web/WebModuleExample` | L | RAL dentro de um módulo web seu (CGI, fcl-web) | [iis-apache](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/iis-apache) |
 | `VCL/DLL Module`, `LCL/DLL Module` | D L | rotas numa DLL carregada pelo servidor | [criar-modulo](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/criar-modulo) |
 
 ### Motores e protocolos

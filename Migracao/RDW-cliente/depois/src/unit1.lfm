@@ -11,6 +11,7 @@ object DMCliente: TDMCliente
       'http://localhost:8082'
     )
     Authentication = RESTDWIdClientPooler1Auth
+    EngineType = 'Indy'
   end
   object RESTDWIdClientPooler1Auth: TRALClientBasicAuth
     UserName = 'maria'

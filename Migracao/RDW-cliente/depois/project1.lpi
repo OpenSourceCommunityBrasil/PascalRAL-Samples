@@ -34,6 +34,9 @@
       <Item>
         <PackageName Value="ralpluginauthpackage"/>
       </Item>
+      <Item>
+        <PackageName Value="indyral"/>
+      </Item>
     </RequiredPackages>
     <Units>
       <Unit>

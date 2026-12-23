@@ -6,10 +6,10 @@ interface
 
 uses
   Classes, SysUtils,
-  RALRequest,
-  RALResponse,
+  RALServer,
   RALTypes,
-  RALServer;
+  RALRequest,
+  RALResponse;
 
 type
 
@@ -18,14 +18,18 @@ type
   TDMMetodos = class(TDataModule)
     Eventos: TRALModuleRoutes;
     procedure EventosEventsolaReplyEvent(ARequest: TRALRequest; AResponse: TRALResponse);
-public
-  procedure CriarRotasEventos(AServidor: TRALServer);
+  public
+    class procedure CriarRotasEventos(AServidor: TRALServer; const APrefixos: string = '/');
+    class procedure LigarAoServidor(AServidor: TRALServer; const APrefixos: string = '/');
   end;
 
 var
   DMMetodos: TDMMetodos;
 
 implementation
+
+uses
+  RALMigRDW;
 
 {$R *.lfm}
 
@@ -36,11 +40,17 @@ begin
   AResponse.ResponseText := '{"mensagem":"Ola, ' + ARequest.Params.Get['nome'].AsString + '"}';
 end;
 
-procedure TDMMetodos.CriarRotasEventos(AServidor: TRALServer);
+class procedure TDMMetodos.CriarRotasEventos(AServidor: TRALServer; const APrefixos: string);
+var
+  vRotas: TRALMigRDWRoutes;
 begin
-  Eventos := TRALModuleRoutes.Create(Self);
-  Eventos.Server := AServidor;
-  Eventos.CreateRoute('ola', {$IFDEF FPC_OBJFPC}@{$ENDIF}EventosEventsolaReplyEvent);
+  vRotas := RALMigRDWLink(AServidor, Self, 'Eventos', '', APrefixos);
+  vRotas.AddEvent('ola', 'EventosEventsolaReplyEvent', ['nome'], [amALL], [mroPureJSON]);
+end;
+
+class procedure TDMMetodos.LigarAoServidor(AServidor: TRALServer; const APrefixos: string);
+begin
+  CriarRotasEventos(AServidor, APrefixos);
 end;
 
 initialization

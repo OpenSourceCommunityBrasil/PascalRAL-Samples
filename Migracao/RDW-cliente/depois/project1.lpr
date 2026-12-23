@@ -3,7 +3,9 @@ program project1;
 {$mode objfpc}{$H+}
 
 uses
-  Classes, Unit1;
+  {$IFDEF UNIX}cthreads,{$ENDIF}
+  Classes, Unit1,
+  RALMigRDWJSON;
 
 begin
 end.

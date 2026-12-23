@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  uMetodos, RALIndyServer;
+  uMetodos, RALCORS, RALIndyServer;
 
 type
 
@@ -15,6 +15,7 @@ type
   TFormPrincipal = class(TForm)
     BtnLigar: TButton;
     Servidor: TRALIndyServer;
+    RALCORSPlugin1: TRALCORSPlugin;
     procedure BtnLigarClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
   end;
@@ -30,10 +31,7 @@ implementation
 
 procedure TFormPrincipal.FormCreate(Sender: TObject);
 begin
-  // 1. (feito à mão, o migrador avisa no relatório) no RDW o servidor criava o
-  //    DataModule sozinho (ServerMethodClass); no RAL o código o cria e liga as rotas
-  DMMetodos := TDMMetodos.Create(Self);
-  DMMetodos.CriarRotasEventos(Servidor);
+  TDMMetodos.LigarAoServidor(Servidor);
 end;
 
 procedure TFormPrincipal.BtnLigarClick(Sender: TObject);
