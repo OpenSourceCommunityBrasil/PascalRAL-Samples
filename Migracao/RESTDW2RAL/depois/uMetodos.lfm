@@ -1,0 +1,4 @@
+object DMMetodos: TDMMetodos
+  Height = 150
+  Width = 215
+end

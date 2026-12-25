@@ -1,0 +1,22 @@
+object DMMetodos: TDMMetodos
+  Height = 150
+  Width = 215
+  object Eventos: TRALRESTDWServerEvents
+    Events = <
+      item
+        BaseURL = '/'
+        EventName = 'ola'
+        Params = <
+          item
+            TypeObject = toParam
+            ObjectDirection = odIN
+            ObjectValue = ovString
+            ParamName = 'nome'
+            Encoded = False
+          end>
+        OnReplyEvent = EventosEventsolaReplyEvent
+      end>
+    Left = 64
+    Top = 40
+  end
+end
