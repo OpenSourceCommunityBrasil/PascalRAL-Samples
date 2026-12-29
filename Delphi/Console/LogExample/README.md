@@ -4,7 +4,7 @@ O `TRALLogPlugin` escreve uma linha por pedido, quando a resposta já está pron
 
 ## Passo a passo
 
-1. O plugin: `Format := lfJSON` (também há `lfCommon` e `lfCombined`) e `Console := True` (`FileName` grava num arquivo, com rotação por `MaxFileSize`). Liga-se ao servidor com `Server`.
+1. O plugin: `Format := lfJSON` (também há `lfCommon`, `lfCombined` e `lfText`) e `Console := True` (`FileName` grava num arquivo, com rotação por `MaxFileSize`). Liga-se ao servidor com `Server`.
 2. Dois pedidos: um que acha a rota e um sem rota. Os dois entram no log (a rota do segundo é `unmatched`).
 3. Ao liberar o plugin, as linhas que ainda estavam na fila são escritas antes de o programa terminar.
 
@@ -17,10 +17,10 @@ Não abre porta nem precisa de rede.
 ## O que aparece na tela
 
 ```
-{"time":"2026-11-30T06:17:09.544Z","remote":"127.0.0.1","method":"GET","path":"/hello","route":"/hello","status":200,"bytes":5,"duration_ms":0.03,"user":"-","user_agent":"RALClient 2.0.0; Engine InProc 1.0"}
-{"time":"2026-11-30T06:17:09.545Z","remote":"127.0.0.1","method":"GET","path":"/missing","route":"unmatched","status":404,"bytes":202,"duration_ms":0.04,"user":"-","user_agent":"RALClient 2.0.0; Engine InProc 1.0"}
+{"time":"2026-11-30T06:17:09.544Z","level":"info","remote":"127.0.0.1","method":"GET","path":"/hello","route":"/hello","status":200,"bytes":5,"duration_ms":0.03,"user":"-","user_agent":"RALClient 2.0.0; Engine InProc 1.0"}
+{"time":"2026-11-30T06:17:09.545Z","level":"warning","remote":"127.0.0.1","method":"GET","path":"/missing","route":"unmatched","status":404,"bytes":202,"duration_ms":0.04,"user":"-","user_agent":"RALClient 2.0.0; Engine InProc 1.0"}
 ```
 
 ## Depois
 
-Próximo: [MetricsExample](../MetricsExample) e [TraceExample](../TraceExample) (o `trace_id` do log vem do rastreio). Guia: [Operação](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao).
+Próximo: [LogLevelExample](../LogLevelExample) (mensagens suas, com nível), [MetricsExample](../MetricsExample) e [TraceExample](../TraceExample) (o `trace_id` do log vem do rastreio). Guia: [Operação](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao).

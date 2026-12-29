@@ -89,6 +89,7 @@ Na tabela, **D** = Delphi e **L** = Lazarus.
 |---|---|---|---|
 | `VCL/Database, LCL/Database` | D L | DBWare: módulo, conexão e dataset remoto | [dbware](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/dbware) |
 | `VCL/DBPool`, `LCL/DBPool` | D L | pool de conexões do banco | [dbware](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/dbware) |
+| `Console/PoolFetchExample` | D L | query e conexão do pool no seu código | [dbware](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/dbware) |
 | `Console/DataAPIExample` | D L | tabelas viram recursos REST com filtro | [dbware-recursos](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/dbware-recursos) |
 
 ### Autenticação e segurança
@@ -110,6 +111,7 @@ Na tabela, **D** = Delphi e **L** = Lazarus.
 |---|---|---|---|
 | `Console/OperationsExample` | D L | saúde (live e ready) | [operacao](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao) |
 | `Console/LogExample` | D L | log de acesso | [operacao](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao) |
+| `Console/LogLevelExample` | D L | mensagens da aplicação no log, com nível | [operacao](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao) |
 | `Console/ProblemJsonExample` | D L | erros em problem+json | [operacao](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao) |
 | `Console/RateLimitExample` | D L | limite de pedidos por janela | [operacao](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao) |
 | `Console/ResponseCacheExample` | D L | cache de resposta e 304 | [operacao](https://github.com/OpenSourceCommunityBrasil/PascalRAL/wiki/operacao) |
